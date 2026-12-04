@@ -390,7 +390,7 @@ export function WorkspaceApp() {
         <div className="sidebar-bottom">
           <div className="sidebar-help">
             <span className="help-icon"><CircleHelp size={17} /></span>
-            <div><strong>Need a hand?</strong><small>Demo workspace guide</small></div>
+            <div><strong>Need a hand?</strong><small>Workspace guide</small></div>
             <ArrowUpRight size={14} />
           </div>
           <div className="sidebar-profile">
@@ -398,7 +398,7 @@ export function WorkspaceApp() {
             <div className="sidebar-profile-copy"><strong>Alex Morgan</strong><small>Clinician · General Practice</small></div>
             <MoreHorizontal size={17} />
           </div>
-          <div className="sidebar-demo-label">DEMONSTRATION ENVIRONMENT</div>
+          <div className="sidebar-demo-label">SAMPLE DATA WORKSPACE</div>
         </div>
       </aside>
 
@@ -423,7 +423,7 @@ export function WorkspaceApp() {
 
         <div className="workspace-content">
           <div className="content-topline">
-            <div><span className="eyebrow">MERIDIAN HEALTH CENTRE</span><div className="content-topline-sub">Tuesday, {new Date().toLocaleDateString("en-KE", { month: "long", day: "numeric", year: "numeric" })}</div></div>
+            <div><span className="eyebrow">{DEMO_INSTITUTION.name.toUpperCase()}</span><div className="content-topline-sub">{new Date().toLocaleDateString("en-KE", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</div></div>
             <DemoNotice />
           </div>
 
@@ -433,6 +433,9 @@ export function WorkspaceApp() {
               appointments={state.appointments}
               threads={state.threads}
               followUps={state.followUps}
+              encounters={state.encounters}
+              medications={state.medications}
+              onNavigate={setView}
               onNewAppointment={() => setModal("appointment")}
               onNewPatient={() => setModal("patient")}
               onOpenPatient={openPatient}
@@ -639,12 +642,15 @@ export function WorkspaceApp() {
 }
 
 function OverviewView({
-  patients, appointments, threads, followUps, onNewAppointment, onNewPatient, onOpenPatient, onOpenThread, onOpenFollowUps, onUpdateAppointment,
+  patients, appointments, threads, followUps, encounters, medications, onNavigate, onNewAppointment, onNewPatient, onOpenPatient, onOpenThread, onOpenFollowUps, onUpdateAppointment,
 }: {
   patients: Patient[];
   appointments: Appointment[];
   threads: MessageThread[];
   followUps: FollowUpTask[];
+  encounters: Encounter[];
+  medications: Medication[];
+  onNavigate: (view: ViewKey) => void;
   onNewAppointment: () => void;
   onNewPatient: () => void;
   onOpenPatient: (id: string) => void;
@@ -657,13 +663,46 @@ function OverviewView({
   const openTasks = followUps.filter((task) => task.status !== "Completed").sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 4);
   return (
     <>
-      <SectionHeading eyebrow="YOUR INSTITUTION AT A GLANCE" title="Good morning, Alex" description="Here is what is happening across your care team." action={<Button onClick={onNewAppointment}><Plus size={16} /> New appointment</Button>} />
+      <SectionHeading eyebrow="YOUR INSTITUTION AT A GLANCE" title="Care operations overview" description="A clear view of today’s care activity and the work that needs attention." action={<Button onClick={onNewAppointment}><Plus size={16} /> New appointment</Button>} />
       <div className="metric-grid">
         <MetricCard label="Active patients" value={patients.filter((patient) => patient.status !== "Archived").length.toString()} detail="Across this institution" icon={<Users size={18} />} trend="Patient directory" />
         <MetricCard label="Upcoming appointments" value={upcoming.length.toString()} detail="Next scheduled visits" icon={<CalendarCheck size={18} />} trend="View schedule" />
         <MetricCard label="Open follow-ups" value={followUps.filter((task) => task.status !== "Completed").length.toString()} detail="Tasks needing ownership" icon={<ListChecks size={18} />} trend="Review queue" tone="amber" />
         <MetricCard label="Patient conversations" value={threads.filter((thread) => thread.status !== "Resolved").length.toString()} detail="Awaiting care team action" icon={<MessageCircle size={18} />} trend="Open inbox" tone="blue" />
       </div>
+
+      <section className="module-section" aria-label="Care operations modules">
+        <div className="module-section-heading">
+          <div>
+            <span className="eyebrow">WORKSPACE MODULES</span>
+            <h3>Everything in one place</h3>
+            <p>Choose a workspace to continue managing the patient journey.</p>
+          </div>
+          <span className="module-section-meta">8 connected work areas</span>
+        </div>
+        <div className="module-card-grid">
+          {[
+            { key: "patients" as ViewKey, title: "Patient directory", detail: "Profiles, search and patient history", meta: `${patients.length} patient profiles`, icon: <Users size={19} /> },
+            { key: "appointments" as ViewKey, title: "Appointments", detail: "Schedule, requests and visit status", meta: `${upcoming.length} upcoming visits`, icon: <CalendarDays size={19} /> },
+            { key: "records" as ViewKey, title: "Medical records", detail: "Encounters and chronological records", meta: `${encounters.length} documented encounters`, icon: <FileHeart size={19} /> },
+            { key: "inbox" as ViewKey, title: "Care inbox", detail: "Patient conversations and responses", meta: `${openThreads.length} active conversations`, icon: <MessageSquareText size={19} /> },
+            { key: "follow-ups" as ViewKey, title: "Follow-up queue", detail: "Assigned actions and due dates", meta: `${openTasks.length} open follow-up tasks`, icon: <ListChecks size={19} /> },
+            { key: "medication-reviews" as ViewKey, title: "Medication reviews", detail: "Patient-reported concerns for review", meta: `${medications.filter((item) => item.reviewStatus === "Review requested").length} review requests`, icon: <Pill size={19} /> },
+            { key: "institution" as ViewKey, title: "Institution", detail: "Facility details, departments and staff", meta: "Facility workspace", icon: <Building2 size={19} /> },
+            { key: "settings" as ViewKey, title: "Settings", detail: "Workspace preferences and controls", meta: "Personal preferences", icon: <Settings size={19} /> },
+          ].map((module) => (
+            <button key={module.key} type="button" className="module-card" onClick={() => onNavigate(module.key)}>
+              <span className="module-card-icon">{module.icon}</span>
+              <span className="module-card-content">
+                <strong>{module.title}</strong>
+                <small>{module.detail}</small>
+                <em>{module.meta}</em>
+              </span>
+              <span className="module-card-arrow"><ArrowUpRight size={17} /></span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="dashboard-grid dashboard-grid-main">
         <Panel className="dashboard-panel">
@@ -726,7 +765,7 @@ function OverviewView({
         </Panel>
         <Panel className="dashboard-panel operations-panel">
           <div className="panel-heading"><div><h3>At a glance</h3><p>Current workspace activity</p></div><SlidersHorizontal size={17} /></div>
-          <div className="operation-stat"><span className="operation-icon"><FileText size={17} /></span><div><strong>{appointments.filter((item) => item.status === "Completed").length}</strong><span>Appointments completed</span></div><span className="operation-period">In demo data</span></div>
+          <div className="operation-stat"><span className="operation-icon"><FileText size={17} /></span><div><strong>{appointments.filter((item) => item.status === "Completed").length}</strong><span>Appointments completed</span></div><span className="operation-period">Recorded</span></div>
           <div className="operation-stat"><span className="operation-icon teal"><Users size={17} /></span><div><strong>{patients.filter((item) => item.status === "Follow-up").length}</strong><span>Patients marked for follow-up</span></div><span className="operation-period">Current</span></div>
           <div className="operation-stat"><span className="operation-icon violet"><Pill size={17} /></span><div><strong>{threads.filter((thread) => thread.category === "Medication question" && thread.status !== "Resolved").length}</strong><span>Medication questions open</span></div><span className="operation-period">Current</span></div>
           <div className="quick-actions">
