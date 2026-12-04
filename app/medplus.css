@@ -531,3 +531,255 @@
   .m-patient-footer { flex-direction: column; gap: 5px; }
   .m-toast { bottom: 78px; }
 }
+
+
+/* Med+ human-centred app system — second-pass visual rebuild */
+:root {
+  --m-ink:#172033; --m-text:#475467; --m-muted:#667085; --m-muted-light:#98a2b3;
+  --m-border:#e4e7ec; --m-border-strong:#d0d5dd; --m-bg:#f5f7fb; --m-paper:#fff;
+  --m-paper-soft:#f9fafb; --m-accent:#2457d6; --m-accent-dark:#1946b3;
+  --m-accent-soft:#edf3ff; --m-blue:#2457d6; --m-blue-soft:#edf3ff;
+  --m-amber:#9a6700; --m-amber-soft:#fff7e6; --m-red:#b42318; --m-red-soft:#fff1f0;
+}
+.m-entry,.m-staff-shell,.m-patient-shell {font-family:Inter,"Aptos", "Segoe UI",system-ui,sans-serif;color:var(--m-ink);letter-spacing:-.01em}
+.m-entry {background:#f7f8fc;padding-inline:clamp(18px,5vw,76px)}
+.m-entry-header {height:76px;border-color:#e8ebf2}
+.brand-lockup {gap:10px}
+.brand-symbol {width:38px;height:38px;border-radius:12px;background:#1e3f91;box-shadow:0 5px 14px rgba(30,63,145,.18);display:grid;place-items:center;overflow:hidden}
+.brand-symbol svg {width:24px;height:24px;display:block}
+.brand-word {font-size:23px;font-weight:800;letter-spacing:-1.15px;color:#172033}
+.brand-plus {color:#2457d6}
+.m-entry-environment {font-size:11px;color:#667085}
+.m-entry-layout {max-width:1180px;grid-template-columns:minmax(0,1.08fr) minmax(390px,.82fr);gap:clamp(38px,7vw,100px);padding-block:62px}
+.m-overline {font-size:10px;letter-spacing:1.25px;color:#667085;font-weight:750}
+.m-entry-intro h1 {font-size:clamp(44px,5.5vw,68px);line-height:1.02;letter-spacing:-3.4px;font-weight:780;color:#172033;margin:18px 0}
+.m-entry-intro h1 em {color:#2457d6}
+.m-entry-lede {font-size:15px;line-height:1.75;color:#586579;max-width:500px}
+.m-entry-principles {gap:21px;margin-top:42px}
+.m-step-number {color:#2457d6;font-weight:800}
+.m-entry-principles strong {font-size:13px;color:#263247}
+.m-entry-principles small {font-size:12px;color:#778399}
+.m-entry-panel {border:1px solid #e4e7ec;border-radius:18px;padding:30px;background:#fff;box-shadow:0 18px 50px rgba(16,24,40,.07)}
+.m-demo-mark {border-radius:999px;background:#edf3ff;color:#2457d6;padding:6px 9px;font-size:9px}
+.m-entry-panel h2 {font-size:24px;letter-spacing:-.8px;color:#172033;margin-top:17px}
+.m-entry-panel-copy {font-size:13px;color:#667085}
+.m-role-options {gap:11px;margin-top:25px}
+.m-role-option {min-height:82px;padding:15px;border-radius:12px;border-color:#e4e7ec;gap:14px}
+.m-role-option:hover {background:#f9fbff;border-color:#a9bff5}
+.m-role-option.is-active {background:#f3f6ff;border-color:#2457d6;box-shadow:inset 0 0 0 1px #2457d6}
+.m-role-icon {width:42px;height:42px;flex-basis:42px;border-radius:11px;background:#edf3ff;color:#2457d6}
+.m-role-icon.patient {background:#eef7f5;color:#147d69}
+.m-role-option strong {font-size:13px;color:#202c40}
+.m-role-option small {font-size:11px;color:#667085}
+.m-radio {width:19px;height:19px}
+.m-entry-selection {gap:13px}
+.m-selection-icon {border-radius:10px;background:#edf3ff;color:#2457d6;width:40px;height:40px}
+.m-selection-institution strong {font-size:13px}
+.m-selection-institution small {font-size:10px}
+.m-field-label {font-size:11px;color:#475467}
+.m-select-wrap {min-height:44px;border-radius:9px;padding-inline:12px}
+.m-primary-action {min-height:46px;border-radius:10px;background:#2457d6;border-color:#2457d6;font-size:13px;font-weight:700;box-shadow:0 4px 10px rgba(36,87,214,.14)}
+.m-primary-action:hover {background:#1946b3;border-color:#1946b3}
+.m-entry-disclaimer {border-radius:9px;background:#f8fafc;padding:11px;color:#667085;font-size:10px;line-height:1.5}
+.m-entry-footer {font-size:10px;color:#98a2b3}
+
+/* Institution shell */
+.m-staff-shell {min-height:100vh;background:#f5f7fb}
+.m-staff-sidebar {width:248px;flex-basis:248px;background:#fff;border-right:1px solid #e4e7ec;padding:23px 15px 16px}
+.m-staff-brand {padding:0 9px 22px}
+.m-staff-brand .brand-symbol {width:34px;height:34px;border-radius:10px}
+.m-staff-brand .brand-word {font-size:21px}
+.m-staff-brand>span {font-size:9px;letter-spacing:1px;color:#98a2b3;font-weight:750}
+.m-facility {border:1px solid #e4e7ec;border-radius:12px;background:#fafbfc;padding:11px}
+.m-facility-mark {border-radius:9px;background:#eaf0ff;color:#2457d6}
+.m-facility strong {font-size:11px;color:#263247}
+.m-facility small {font-size:10px;color:#98a2b3}
+.m-sidebar-caption {font-size:9px;letter-spacing:1px;color:#98a2b3;margin:28px 10px 10px}
+.m-staff-nav {gap:4px}
+.m-staff-nav button {min-height:43px;border-radius:9px;padding:0 11px;color:#667085;font-size:12px}
+.m-staff-nav button:hover {background:#f5f7fb;color:#172033}
+.m-staff-nav button.active {background:#edf3ff;color:#2457d6}
+.m-staff-nav button.active::before {display:none}
+.m-staff-nav button svg {width:17px;height:17px}
+.m-staff-nav button b {background:#dce7ff;color:#2457d6;border-radius:999px;font-size:10px;min-width:20px;padding:2px 5px}
+.m-sidebar-bottom {margin-top:auto}
+.m-staff-user {padding:13px 8px}
+.m-user-avatar {background:#e8eefc;color:#2457d6;border-radius:50%;font-size:11px;font-weight:750}
+.m-staff-user strong {font-size:11px;color:#263247}
+.m-staff-user small {font-size:10px;color:#98a2b3}
+.m-sidebar-demo {font-size:9px;color:#98a2b3}
+.m-staff-main {min-width:0}
+.m-staff-topbar {height:68px;background:rgba(255,255,255,.94);border-bottom:1px solid #e4e7ec;padding:0 clamp(22px,3vw,42px)}
+.m-crumb {font-size:12px;color:#98a2b3}
+.m-crumb strong {color:#344054;font-weight:700}
+.m-search {height:38px;border-radius:9px;background:#f8fafc;border:1px solid #e4e7ec;padding-inline:11px}
+.m-search input {font-size:11px}
+.m-icon-action {width:37px;height:37px;border:1px solid #e4e7ec;border-radius:10px}
+.m-staff-content {max-width:1500px;margin:0 auto;padding:30px clamp(22px,3vw,44px) 36px}
+.m-context-line {font-size:10px;color:#98a2b3;margin-bottom:28px}
+.m-context-line span:first-child {color:#475467}
+.m-context-line i {background:#12a477}
+.m-page-heading {margin-bottom:24px}
+.m-page-heading h1 {font-size:30px;letter-spacing:-1.1px;font-weight:760;color:#172033;margin:6px 0}
+.m-page-heading p {font-size:13px;color:#667085;line-height:1.6}
+.m-queue-count {font-size:22px;color:#172033;font-weight:760}
+.m-queue-count small {font-size:10px;color:#98a2b3;font-weight:500}
+.m-queue-alert {font-size:10px;color:#9a6700;background:#fff7e6;border-radius:999px;padding:7px 10px}
+.m-queue-controls {border-bottom:1px solid #e4e7ec}
+.m-filter-tabs {gap:20px}
+.m-filter-tabs button {font-size:11px;color:#667085;min-height:42px}
+.m-filter-tabs button.selected {color:#2457d6}
+.m-filter-tabs button.selected::after {background:#2457d6;height:2px}
+.m-filter-tabs button span {font-size:9px;border-radius:999px;background:#f2f4f7;padding:2px 6px}
+.m-native-filter select {font-size:10px}
+.m-queue-summary {font-size:10px;color:#667085;padding:13px 0}
+.m-table-wrap {border:1px solid #e4e7ec;border-radius:14px;background:#fff;overflow:auto;box-shadow:0 3px 12px rgba(16,24,40,.025)}
+.m-data-table {min-width:760px}
+.m-data-table thead {background:#f9fafb}
+.m-data-table th {font-size:9px;letter-spacing:.55px;color:#667085;padding:13px 15px}
+.m-data-table td {font-size:11px;color:#475467;padding:14px 15px;border-top:1px solid #f0f2f5}
+.m-data-table tbody tr:hover {background:#fbfcff}
+.m-row-avatar {border-radius:50%;background:#edf3ff;color:#2457d6;font-size:10px;font-weight:750}
+.m-patient-cell strong {font-size:11px;color:#263247}
+.m-patient-cell small {font-size:9px;color:#98a2b3}
+.m-queue-item-copy>.strong,.m-queue-item-copy>strong {font-size:11px;color:#344054}
+.m-queue-item-copy>small {font-size:9px;color:#98a2b3}
+.m-kind {font-size:8px;color:#2457d6;background:#edf3ff;border-radius:999px;padding:3px 7px}
+.m-status,.m-patient-status {font-size:9px;border-radius:999px;padding:5px 8px}
+.m-open-row {font-size:10px;color:#2457d6}
+.m-empty {padding:45px 20px}
+.m-empty strong {font-size:13px}
+.m-empty p {font-size:11px;max-width:330px}
+.m-section-block {border:1px solid #e4e7ec;border-radius:14px;background:#fff;padding:20px;margin-top:20px}
+.m-section-head h2 {font-size:16px;color:#263247}
+.m-section-head p {font-size:11px;color:#98a2b3}
+.m-patient-header {padding:20px;border:1px solid #e4e7ec;border-radius:14px;background:#fff}
+.m-profile-avatar {border-radius:50%;background:#edf3ff;color:#2457d6}
+.m-profile-primary h1 {font-size:22px;color:#172033}
+.m-profile-primary p {font-size:10px;color:#667085}
+.m-patient-facts {border:1px solid #e4e7ec;border-radius:14px;background:#fff;overflow:hidden}
+.m-patient-facts>div {padding:16px;border-bottom:1px solid #f0f2f5}
+.m-patient-facts span {font-size:9px;color:#98a2b3}
+.m-patient-facts strong {font-size:11px;color:#344054}
+.m-timeline-body,.m-record-main {font-size:12px}
+.m-timeline-title strong,.m-record-main>strong {font-size:12px;color:#263247}
+.m-timeline-body>p,.m-record-main p {font-size:11px;line-height:1.6;color:#667085}
+.m-outline-action {border-radius:8px;font-size:10px;padding:8px 10px}
+.m-reply-form {border-top:1px solid #e4e7ec}
+.m-reply-form label,.m-patient-composer label {font-size:11px;color:#344054}
+.m-reply-form textarea,.m-patient-composer textarea {border:1px solid #d0d5dd;border-radius:10px;font-size:12px;padding:12px}
+.m-toast {border-radius:10px;box-shadow:0 8px 28px rgba(16,24,40,.16);font-size:11px}
+
+/* Patient app */
+.m-patient-shell {min-height:100vh;background:#f5f7fb}
+.m-patient-header {background:#fff;border-bottom:1px solid #e4e7ec}
+.m-patient-header-inner {max-width:1120px;height:66px;margin:0 auto;padding:0 22px}
+.m-patient-facility {font-size:11px;color:#475467}
+.m-patient-facility small {font-size:9px;color:#98a2b3}
+.m-patient-avatar {border-radius:50%;background:#edf3ff;color:#2457d6}
+.m-patient-content {max-width:1050px;margin:0 auto;padding:30px 24px 110px}
+.m-patient-context {font-size:10px;color:#98a2b3;margin-bottom:28px}
+.m-patient-welcome {margin-bottom:26px}
+.m-patient-welcome h1,.m-patient-page-heading h1 {font-size:30px;letter-spacing:-1.1px;font-weight:760;color:#172033}
+.m-patient-welcome p,.m-patient-page-heading p {font-size:13px;color:#667085;line-height:1.6}
+.m-patient-date {font-size:10px;color:#98a2b3}
+.m-patient-section {margin-top:26px}
+.m-patient-section-title h2 {font-size:16px;color:#263247}
+.m-patient-section-title>button {font-size:10px;color:#2457d6}
+.m-next-visit {border:1px solid #dce5fa;border-radius:14px;background:#fff;padding:17px;box-shadow:0 4px 14px rgba(16,24,40,.025)}
+.m-visit-date {border-radius:10px;background:#edf3ff;color:#2457d6}
+.m-visit-date strong {font-size:18px}
+.m-visit-date span {font-size:9px}
+.m-visit-detail strong {font-size:13px;color:#263247}
+.m-visit-detail span,.m-visit-detail small {font-size:10px;color:#667085}
+.m-medication-list,.m-patient-inbox,.m-patient-appointment {border:1px solid #e4e7ec;border-radius:14px;background:#fff;overflow:hidden}
+.m-medication-row {padding:15px;border-bottom:1px solid #f0f2f5}
+.m-medication-icon {border-radius:10px;background:#edf3ff;color:#2457d6}
+.m-medication-copy strong {font-size:12px;color:#263247}
+.m-medication-copy>span {font-size:10px;color:#667085}
+.m-medication-copy p {font-size:10px;line-height:1.55;color:#667085}
+.m-medication-copy small {font-size:9px;color:#98a2b3}
+.m-release-label {font-size:8px;border-radius:999px;background:#edf3ff;color:#2457d6;padding:5px 8px}
+.m-dose-actions button,.m-care-dose-list button {min-height:32px;border-radius:8px;padding:0 10px;font-size:9px}
+.m-home-message {border:1px solid #e4e7ec;border-radius:12px;background:#fff;padding:13px}
+.m-home-message strong {font-size:11px;color:#263247}
+.m-home-message small {font-size:9px;color:#98a2b3}
+.m-patient-info-strip {border:1px solid #e4e7ec;border-radius:12px;background:#fff;padding:13px;font-size:10px;color:#667085}
+.m-release-summary {border:1px solid #e4e7ec;border-radius:14px;background:#fff;overflow:hidden}
+.m-release-summary span {padding:14px;border-right:1px solid #f0f2f5}
+.m-release-summary strong {font-size:20px;color:#172033}
+.m-patient-timeline,.m-record-list,.m-prescription-list {border:1px solid #e4e7ec;border-radius:14px;background:#fff;padding:14px}
+.m-patient-timeline-copy>div>strong {font-size:11px;color:#263247}
+.m-patient-timeline-copy>p {font-size:10px;line-height:1.6;color:#667085}
+.m-care-medication {border:1px solid #e4e7ec;border-radius:12px;padding:16px}
+.m-care-medication-heading strong {font-size:12px}
+.m-care-medication>p {font-size:10px;color:#667085}
+.m-patient-inbox {min-height:540px}
+.m-patient-thread-list>button {padding:14px}
+.m-patient-thread-list strong {font-size:10px}
+.m-patient-thread-list small {font-size:9px}
+.m-patient-conversation-head {padding:15px}
+.m-patient-conversation-head strong {font-size:12px}
+.m-chat-message {border-radius:12px;padding:11px 13px}
+.m-chat-message p {font-size:11px;line-height:1.6}
+.m-patient-bottom-nav {min-height:72px;background:rgba(255,255,255,.97);border-top:1px solid #e4e7ec;box-shadow:0 -6px 22px rgba(16,24,40,.05);backdrop-filter:blur(14px)}
+.m-patient-bottom-nav button {gap:4px;color:#98a2b3}
+.m-patient-bottom-nav button.active {color:#2457d6}
+.m-bottom-icon {width:40px;height:30px;border-radius:10px}
+.m-patient-bottom-nav button.active .m-bottom-icon {background:#edf3ff}
+.m-patient-bottom-nav small {font-size:9px;font-weight:700}
+
+/* Five-destination mobile institution navigation */
+.m-staff-bottom-nav {display:none}
+@media(max-width:1050px) {
+ .m-entry-layout {grid-template-columns:minmax(0,1fr) minmax(360px,430px);gap:38px}
+ .m-staff-sidebar {width:220px;flex-basis:220px}
+}
+@media(max-width:820px) {
+ .m-entry-layout {grid-template-columns:1fr;max-width:650px}
+ .m-entry-principles {display:grid}
+ .m-staff-sidebar {width:66px;flex-basis:66px}
+ .m-staff-content {padding:24px 20px 40px}
+}
+@media(max-width:620px) {
+ .m-entry {padding:0 16px}
+ .m-entry-header {height:64px;flex-basis:64px}
+ .m-entry-layout {padding:35px 0 42px;gap:25px}
+ .m-entry-intro h1 {font-size:42px;letter-spacing:-2px}
+ .m-entry-lede {font-size:13px}
+ .m-entry-principles {display:none}
+ .m-entry-panel {padding:21px 17px;border-radius:15px}
+ .m-entry-panel h2 {font-size:21px}
+ .m-entry-footer {font-size:9px}
+ .m-staff-sidebar {display:none}
+ .m-staff-topbar {height:58px;padding:0 15px}
+ .m-staff-content {padding:19px 14px 105px}
+ .m-context-line {font-size:9px;margin-bottom:21px}
+ .m-page-heading {margin-bottom:18px}
+ .m-page-heading h1,.m-patient-welcome h1,.m-patient-page-heading h1 {font-size:25px}
+ .m-page-heading p,.m-patient-welcome p,.m-patient-page-heading p {font-size:11px}
+ .m-queue-heading-side {display:none}
+ .m-filter-tabs {gap:15px;overflow-x:auto}
+ .m-filter-tabs button {white-space:nowrap;font-size:10px}
+ .m-queue-summary {font-size:9px;gap:8px 12px}
+ .m-table-wrap {border-radius:12px}
+ .m-data-table {min-width:760px}
+ .m-section-block {padding:15px;margin-top:15px}
+ .m-patient-header {padding:14px}
+ .m-patient-content {padding:20px 14px 105px}
+ .m-patient-context {margin-bottom:20px}
+ .m-patient-welcome {margin-bottom:20px}
+ .m-next-visit {padding:12px;gap:10px}
+ .m-medication-row {padding:13px 10px}
+ .m-patient-inbox {grid-template-columns:1fr}
+ .m-patient-thread-list {display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #e4e7ec}
+ .m-patient-thread-list>button {min-width:210px}
+ .m-patient-conversation {min-height:450px}
+ .m-staff-bottom-nav {position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:70px;padding:5px 5px max(6px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e4e7ec;box-shadow:0 -6px 22px rgba(16,24,40,.06);backdrop-filter:blur(14px)}
+ .m-staff-bottom-nav button {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:0;border-radius:9px;background:transparent;color:#98a2b3;font-size:9px;font-weight:650}
+ .m-staff-bottom-nav button.active {color:#2457d6}
+ .m-staff-bottom-nav button.active svg {background:#edf3ff}
+ .m-staff-bottom-nav svg {width:19px;height:19px;padding:2px;box-sizing:content-box;border-radius:8px}
+ .m-staff-bottom-nav small {font-size:9px}
+ .m-toast {bottom:82px}
+}
