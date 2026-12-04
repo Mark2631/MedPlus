@@ -56,6 +56,12 @@ export interface Medication {
   encounterId: string;
   name: string;
   displayStrength: string;
+  dose?: string;
+  route?: string;
+  frequency?: string;
+  duration?: string;
+  quantity?: string;
+  warnings?: string;
   directions: string;
   schedule: string[];
   startDate: string;
@@ -276,8 +282,8 @@ export const DEMO_STATE: DemoState = {
     { id: "enc-5", patientId: "pat-peter", institution: "Meridian Health Centre", department: "Outpatient", clinician: "Dr. Njeri", date: dateAt(-10, 14, 0), type: "Consultation", summary: "Referral information recorded for follow-up.", assessment: "Illustrative historical assessment.", plan: "Referral follow-up remains pending.", status: "Referred", releasedToPatient: false },
   ],
   medications: [
-    { id: "med-1", patientId: "pat-amina", encounterId: "enc-1", name: "Demo medication Alpha", displayStrength: "Demo record — clinician-entered details", directions: "Follow the instructions recorded by your prescribing professional. This fictional record is not a real prescription.", schedule: ["Morning", "Evening"], startDate: dateOnly(-3), endDate: dateOnly(4), prescriber: "Dr. Morgan", pharmacyStatus: "Dispensed", status: "Active", reviewStatus: "No review" },
-    { id: "med-2", patientId: "pat-daniel", encounterId: "enc-3", name: "Demo medication Beta", displayStrength: "Demo record — clinician-entered details", directions: "See the authorised instructions supplied by the care team. This fictional record is not a real prescription.", schedule: ["Morning"], startDate: dateOnly(-8), endDate: dateOnly(5), prescriber: "Dr. Patel", pharmacyStatus: "Pending", status: "Active", reviewStatus: "Review requested" },
+    { id: "med-1", patientId: "pat-amina", encounterId: "enc-1", name: "Demo medication Alpha", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "Follow the instructions recorded by your prescribing professional. This fictional record is not a real prescription.", schedule: ["Morning", "Evening"], startDate: dateOnly(-3), endDate: dateOnly(4), prescriber: "Dr. Morgan", pharmacyStatus: "Dispensed", status: "Active", reviewStatus: "No review" },
+    { id: "med-2", patientId: "pat-daniel", encounterId: "enc-3", name: "Demo medication Beta", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "See the authorised instructions supplied by the care team. This fictional record is not a real prescription.", schedule: ["Morning"], startDate: dateOnly(-8), endDate: dateOnly(5), prescriber: "Dr. Patel", pharmacyStatus: "Pending", status: "Active", reviewStatus: "Review requested" },
   ],
   doseLogs: [
     { id: "dose-1", medicationId: "med-1", patientId: "pat-amina", scheduledFor: dateAt(0, 8), status: "Taken", loggedAt: dateAt(0, 8, 5) },

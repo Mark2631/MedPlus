@@ -84,18 +84,44 @@ export function PatientApp() {
         && ((slot.toLowerCase().includes("even") && new Date(log.scheduledFor).getHours() >= 12)
           || (!slot.toLowerCase().includes("even") && new Date(log.scheduledFor).getHours() < 12)),
       );
-      if (existing) {
-        return { ...current, doseLogs: current.doseLogs.map((log) => log.id === existing.id ? { ...log, status, loggedAt: new Date().toISOString() } : log) };
-      }
-      return { ...current, doseLogs: [...current.doseLogs, {
-        id: makeDemoId("dose"),
-        medicationId,
-        patientId: patient.id,
-        scheduledFor,
-        status,
-        loggedAt: new Date().toISOString(),
-        note: "Patient-reported entry.",
-      }] };
+      const doseLogs = existing
+        ? current.doseLogs.map((log) => log.id === existing.id ? { ...log, status, loggedAt: new Date().toISOString() } : log)
+        : [...current.doseLogs, {
+            id: makeDemoId("dose"),
+            medicationId,
+            patientId: patient.id,
+            scheduledFor,
+            status,
+            loggedAt: new Date().toISOString(),
+            note: "Patient-reported entry.",
+          }];
+
+      if (status !== "Missed") return { ...current, doseLogs };
+
+      const medication = current.medications.find((item) => item.id === medicationId);
+      const alreadyQueued = current.followUps.some((task) =>
+        task.patientId === patient.id
+        && task.title === "Review patient-reported medication entry"
+        && task.status !== "Completed",
+      );
+      const followUps = alreadyQueued ? current.followUps : [
+        ...current.followUps,
+        {
+          id: makeDemoId("task"),
+          patientId: patient.id,
+          encounterId: medication?.encounterId,
+          title: "Review patient-reported medication entry",
+          description: "A patient reported a missed medication check-in. Review the context and decide whether contact is appropriate.",
+          owner: "Care team",
+          dueDate: new Date().toISOString().slice(0, 10),
+          priority: "Routine" as const,
+          status: "Open" as const,
+        },
+      ];
+      const medications = current.medications.map((item) => item.id === medicationId
+        ? { ...item, reviewStatus: "Review requested" as const }
+        : item);
+      return { ...current, doseLogs, followUps, medications };
     });
     notify(`Dose marked ${status.toLowerCase()} in your care log.`);
   };
@@ -212,7 +238,7 @@ export function PatientApp() {
           <PatientHome patient={patient} nextAppointment={nextAppointment} medications={medications} doseLogs={state.doseLogs} tasks={tasks} threads={threads} onNavigate={setActiveTab} onBook={() => setShowBooking(true)} onLogDose={logDose} onOpenMessage={(threadId) => { markCareMessagesRead(threadId); setActiveTab("messages"); }} />
         ) : null}
         {activeTab === "records" ? <PatientRecords encounters={encounters} medications={state.medications.filter((item) => item.patientId === patient.id)} /> : null}
-        {activeTab === "care" ? <PatientCare medications={medications} doseLogs={state.doseLogs} onLogDose={logDose} /> : null}
+        {activeTab === "care" ? <PatientCare medications={medications} doseLogs={state.doseLogs} onLogDose={logDose} onNavigate={setActiveTab} /> : null}
         {activeTab === "appointments" ? <PatientAppointments appointments={appointments} onBook={() => setShowBooking(true)} /> : null}
         {activeTab === "messages" ? <PatientMessages threads={threads} onSend={sendPatientMessage} onRead={markCareMessagesRead} /> : null}
         {activeTab === "profile" ? <PatientProfile patient={patient} onSave={handleProfileSave} saved={profileSaved} onAccessibility={() => setShowAccessibility(true)} /> : null}
@@ -352,7 +378,7 @@ function PatientRecords({ encounters, medications }: { encounters: DemoStateEnco
 
 type DemoStateEncounter = import("@/lib/demo-data").Encounter;
 
-function PatientCare({ medications, doseLogs, onLogDose }: { medications: DemoStateMedication[]; doseLogs: DemoStateDoseLog[]; onLogDose: (medicationId: string, slot: string, status: DoseStatus) => void }) {
+function PatientCare({ medications, doseLogs, onLogDose, onNavigate }: { medications: DemoStateMedication[]; doseLogs: DemoStateDoseLog[]; onLogDose: (medicationId: string, slot: string, status: DoseStatus) => void; onNavigate: (tab: PatientTab) => void }) {
   const history = doseLogs.filter((log) => log.patientId === "pat-amina").sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)).slice(0, 10);
   return (
     <>
@@ -362,7 +388,7 @@ function PatientCare({ medications, doseLogs, onLogDose }: { medications: DemoSt
         <div className="patient-care-main"><Panel className="patient-record-panel"><div className="patient-section-heading"><div><h3>Active medication plan</h3><p>Use the controls to record your own medication check-in.</p></div><Badge tone="neutral">{medications.length} active</Badge></div>{medications.map((medication) => <MedicationCheckIn medication={medication} logs={doseLogs.filter((log) => log.medicationId === medication.id)} onLogDose={onLogDose} key={medication.id} />)}{medications.length === 0 ? <EmptyState title="No active medication plan" description="Your institution has not released an active medication plan to this profile." /> : null}</Panel>
           <Panel className="patient-record-panel"><div className="patient-section-heading"><div><h3>Medication check-in history</h3><p>Your self-reported entries, shown by date and time.</p></div></div>{history.map((log) => { const medication = medications.find((item) => item.id === log.medicationId) ?? null; return <div className="dose-history-row" key={log.id}><span className={cx("dose-history-icon", log.status.toLowerCase())}>{log.status === "Taken" ? <Check size={15} /> : <Clock3 size={15} />}</span><div><strong>{medication?.name ?? "Medication record"}</strong><span>{formatDate(log.scheduledFor)} · {new Date(log.scheduledFor).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span></div><Badge tone={patientStatusTone(log.status)}>{log.status}</Badge></div>})}{history.length === 0 ? <EmptyState title="No check-ins recorded" description="Your medication logs will appear here." /> : null}<div className="patient-safety-caption"><Info size={14} /> These entries represent what you reported in the app. They are not a clinical assessment of treatment progress.</div></Panel>
         </div>
-        <aside className="patient-care-aside"><Panel className="care-instructions-panel"><span className="patient-soft-icon"><ClipboardCheck size={19} /></span><h3>Care instructions</h3><p>Read the instructions shared by your care team and contact them if something is unclear.</p><ul><li>Follow the directions provided by your prescriber or pharmacist.</li><li>Do not change a medication based only on an app reminder.</li><li>Contact your care team if you have a concern or need clarification.</li></ul></Panel><Panel className="care-instructions-panel"><span className="patient-soft-icon"><CalendarHeart size={19} /></span><h3>Keep your next review in view</h3><p>Appointments and follow-up information are kept together so you can find the next step.</p><button className="patient-inline-link" onClick={() => document.dispatchEvent(new CustomEvent("medplus:navigate-appointments"))}>View appointments <ArrowRight size={15} /></button></Panel></aside>
+        <aside className="patient-care-aside"><Panel className="care-instructions-panel"><span className="patient-soft-icon"><ClipboardCheck size={19} /></span><h3>Care instructions</h3><p>Read the instructions shared by your care team and contact them if something is unclear.</p><ul><li>Follow the directions provided by your prescriber or pharmacist.</li><li>Do not change a medication based only on an app reminder.</li><li>Contact your care team if you have a concern or need clarification.</li></ul></Panel><Panel className="care-instructions-panel"><span className="patient-soft-icon"><CalendarHeart size={19} /></span><h3>Keep your next review in view</h3><p>Appointments and follow-up information are kept together so you can find the next step.</p><button className="patient-inline-link" onClick={() => onNavigate("appointments")}>View appointments <ArrowRight size={15} /></button></Panel></aside>
       </div>
     </>
   );
