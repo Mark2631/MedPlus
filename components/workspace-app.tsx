@@ -530,6 +530,23 @@ export function WorkspaceApp() {
         </div>
       </main>
 
+      <nav className="workspace-mobile-nav" aria-label="Institution app navigation">
+        {[
+          { key: "overview" as ViewKey, label: "Home", icon: Activity },
+          { key: "patients" as ViewKey, label: "Patients", icon: Users },
+          { key: "appointments" as ViewKey, label: "Visits", icon: CalendarDays },
+          { key: "records" as ViewKey, label: "Records", icon: FileHeart },
+          { key: "inbox" as ViewKey, label: "Inbox", icon: MessageSquareText },
+        ].map((item) => {
+          const Icon = item.icon;
+          const selected = activeView === item.key || (item.key === "patients" && activeView === "patient-detail");
+          return <button key={item.key} type="button" className={cx(selected && "workspace-mobile-active")} onClick={() => setView(item.key)} aria-current={selected ? "page" : undefined}>
+            <Icon size={20}/><span>{item.label}</span>
+            {item.key === "inbox" && unreadMessages > 0 ? <i className="workspace-mobile-dot"/> : null}
+          </button>;
+        })}
+      </nav>
+
       <footer className="workspace-portal-switch">
         <span>Viewing as institution staff</span>
         <Link href="/patient"><UserRound size={15} /> Switch to patient view <ArrowUpRight size={13} /></Link>
