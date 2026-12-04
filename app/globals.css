@@ -1390,3 +1390,40 @@ input::placeholder, textarea::placeholder { color: #6e84a1; }
 .patient-high-contrast .patient-welcome p,
 .patient-high-contrast .patient-section-heading p,
 .patient-high-contrast .patient-record-details p { color:#d0dff2; }
+
+
+/* Mobile-first app navigation and role entry */
+.role-entry { margin-top:26px; max-width:620px; padding:22px; border:1px solid #29466a; border-radius:18px; background:linear-gradient(145deg,#10243d,#091728); box-shadow:0 18px 48px rgba(0,0,0,.22); }
+.role-entry h2 { margin:7px 0 5px; color:#f1f6ff; font-size:23px; letter-spacing:-.7px; }
+.role-entry > p { margin:0 0 17px; color:#91a8c4; font-size:13px; line-height:1.55; }
+.role-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.role-choice { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:15px; border:1px solid #29415f; border-radius:13px; background:#0c1b2d; text-align:left; color:#edf4ff; cursor:pointer; transition:.18s ease; }
+.role-choice:hover,.role-choice-active { border-color:#4b91ff; background:#122b4a; box-shadow:0 0 0 2px rgba(59,130,246,.12); }
+.role-choice-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:11px; color:#9cc8ff; background:#173968; }
+.role-choice strong { font-size:13px; }
+.role-choice small { min-height:34px; color:#95abc5; font-size:10px; line-height:1.5; }
+.role-choice i { color:#78b1ff; font-size:10px; font-style:normal; font-weight:700; }
+.institution-select-panel { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-top:14px; padding:14px; border:1px solid #29415f; border-radius:12px; background:#0a192a; }
+.institution-select-panel label,.institution-select-panel strong { color:#eaf2ff; font-size:12px; font-weight:700; }
+.institution-select-panel select { min-height:44px; padding:0 12px; border:1px solid #315174; border-radius:9px; background:#10233b; color:#edf4ff; }
+.institution-select-panel small { color:#8fa7c3; font-size:10px; }
+.institution-select-panel .button { align-self:flex-start; }
+.workspace-mobile-nav { display:none; }
+@media(max-width:760px) {
+  .workspace-mobile-nav { position:fixed; z-index:80; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding:8px 5px max(8px,env(safe-area-inset-bottom)); background:rgba(5,13,24,.97); border-top:1px solid #29415e; box-shadow:0 -10px 32px rgba(0,0,0,.34); backdrop-filter:blur(16px); }
+  .workspace-mobile-nav button { position:relative; min-width:0; min-height:51px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; border-radius:9px; background:transparent; color:#8097b4; font:inherit; cursor:pointer; }
+  .workspace-mobile-nav button span { font-size:9px; line-height:1; font-weight:650; }
+  .workspace-mobile-nav button.workspace-mobile-active { color:#8dbdff; background:rgba(37,99,235,.13); }
+  .workspace-mobile-nav button.workspace-mobile-active::before { content:""; position:absolute; top:-8px; left:30%; right:30%; height:2px; border-radius:2px; background:#5b9cff; }
+  .workspace-mobile-dot { position:absolute; top:7px; right:calc(50% - 18px); width:6px; height:6px; border-radius:50%; background:#ff8585; }
+  .workspace-main { padding-bottom:78px; }
+  .workspace-portal-switch { display:none; }
+  .sidebar { display:none; }
+  .sidebar.sidebar-open { display:flex; }
+  .role-entry { margin-top:20px; padding:17px; }
+  .role-entry h2 { font-size:20px; }
+  .role-choice-grid { gap:8px; }
+  .role-choice { padding:12px; }
+  .role-choice small { font-size:9px; }
+}
+@media(max-width:390px) { .role-choice-grid { grid-template-columns:1fr; } .role-choice small { min-height:0; } }
