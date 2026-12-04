@@ -22,7 +22,7 @@ export function DemoNotice() {
   return (
     <div className="demo-notice" role="note">
       <span className="demo-notice-dot" />
-      Demonstration workspace · Fictional records · Local browser data
+      Sample workspace · Fictional patient records
     </div>
   );
 }
