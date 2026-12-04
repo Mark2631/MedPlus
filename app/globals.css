@@ -1033,3 +1033,244 @@ a { color: inherit; text-decoration: none; }
   .care-instruction-row { grid-template-columns:30px minmax(0,1fr); }
   .care-instruction-actions { grid-column:2; flex-direction:row; align-items:center; justify-content:flex-start; }
 }
+
+
+/* =========================================================
+   MED+ BLUE / BLACK PRODUCT SYSTEM
+   Inspired by CampusTrader's scannable cards, clear sections,
+   and quick-access information hierarchy.
+   ========================================================= */
+:root {
+  --ink: #eef4ff; --ink-soft: #c3d1e4; --muted: #91a4bd; --muted-2: #7186a2;
+  --line: #1c3049; --line-strong: #2a4261; --surface: #0c192a; --surface-2: #102139;
+  --surface-3: #172b47; --canvas: #07111f; --navy: #2563eb; --navy-2: #1d4ed8;
+  --teal: #3b82f6; --teal-dark: #2563eb; --teal-pale: #10284d;
+  --green: #31b981; --green-bg: #103a31; --amber: #f0b84c; --amber-bg: #3b2c12;
+  --red: #ff7373; --red-bg: #411f28; --blue: #60a5fa; --blue-bg: #102b50;
+  --purple: #a78bfa; --purple-bg: #2b2050;
+  --shadow: 0 18px 48px rgba(0,0,0,.24); --shadow-soft: 0 8px 22px rgba(0,0,0,.18);
+  color-scheme: dark;
+}
+html, body { background: #07111f; color: #eef4ff; }
+body { background: radial-gradient(ellipse at 55% -20%, rgba(37,99,235,.13), transparent 43%), #07111f; }
+a { color: inherit; }
+::selection { background: rgba(59,130,246,.35); color: #fff; }
+.brand-word { color: #f8fbff; }
+.brand-plus { color: #60a5fa; }
+.brand-symbol { background: linear-gradient(145deg,#3b82f6,#1747b8); box-shadow: 0 8px 22px rgba(37,99,235,.28); }
+.brand-symbol-line { background: #fff; }
+
+/* Welcome / portal selection */
+.launch-page { background: transparent; color: #eef4ff; }
+.launch-header { border-bottom-color: #1b2d44; }
+.launch-header-right { color: #93a7c0; }
+.launch-status { color: #83b5ff; }
+.launch-status i, .launch-portal-dot { background: #4b91ff; box-shadow: 0 0 0 4px rgba(59,130,246,.13); }
+.launch-hero-copy h1 { color: #f5f8ff; }
+.launch-hero-copy h1 em { color: #70a9ff; }
+.launch-hero-copy > p, .launch-section-heading p, .launch-principle-copy p { color: #a8b8ce; }
+.launch-window { background: #0c1b30; border-color: #2a4263; box-shadow: 0 30px 90px rgba(0,0,0,.42); }
+.launch-window-top { background: #081426; border-bottom-color: #203552; }
+.launch-window-top small, .launch-window-title small, .launch-mini-rows small { color: #8299b5; }
+.launch-window-body { background: #0d1d32; }
+.launch-window-sidebar { background: #071326; border-right-color: #203552; }
+.launch-mini-logo { background: #2563eb; color: #fff; }
+.launch-window-title span { color: #eef4ff; }
+.launch-mini-metrics > span, .launch-mini-rows > div { background: #122640; border-color: #243e60; }
+.launch-mini-metrics small { color: #92a8c2; }
+.launch-mini-metrics strong { color: #f4f8ff; }
+.launch-mini-rows b { background: linear-gradient(90deg,#203a5d,#172c47); }
+.launch-floating-card { background: #0d2037; border-color: #2b4770; color: #dceaff; box-shadow: 0 16px 45px rgba(0,0,0,.35); }
+.launch-floating-card > span { background: #173c72; color: #86b8ff; }
+.launch-floating-card small { color: #9db1ca; }
+.launch-portals { border-top-color: #1c3049; }
+.launch-section-heading h2, .launch-principles h2 { color: #f4f8ff; }
+.portal-choice-card { background: linear-gradient(155deg,#10243d,#0b1829); border-color: #263e5c; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.portal-choice-card:hover { border-color: #4b8fff; box-shadow: 0 20px 45px rgba(20,76,180,.18); }
+.portal-choice-icon { background: #173a6b; color: #8bbaff; }
+.portal-choice-card .eyebrow { color: #7eabeb; }
+.portal-choice-card h3 { color: #f2f7ff; }
+.portal-choice-card p, .portal-feature-list { color: #9eb1c8; }
+.portal-feature-list span svg { color: #6fa8ff; }
+.portal-open-link { color: #82b6ff; }
+.launch-principles { border-top-color: #1c3049; }
+.launch-principle-copy > span { color: #8dbbff; }
+.launch-footer { border-top-color: #1c3049; color: #8196b1; }
+.demo-notice { background: rgba(37,99,235,.10); border: 1px solid rgba(76,139,255,.24); color: #a9c9ff; }
+.demo-notice-dot { background: #5c9dff; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+/* Institution workspace */
+.workspace-shell { background: #07111f; color: #eef4ff; }
+.sidebar { background: linear-gradient(180deg,#050b15 0%,#081525 100%); border-right: 1px solid #1b2d44; color: #dce9fb; }
+.sidebar-brand-row .brand-word { color: #f7faff; }
+.institution-switcher { background: #0c1c30; border-color: #243c5d; color: #dce9fb; }
+.institution-switcher:hover { background: #122642; }
+.institution-avatar { background: linear-gradient(140deg,#2e75f0,#1645aa); color: #fff; }
+.institution-switcher-copy small, .sidebar-profile-copy small, .sidebar-help small { color: #8299b5; }
+.nav-group-label, .sidebar-demo-label { color: #647f9f; }
+.nav-item { color: #9aadc5; }
+.nav-item:hover { color: #fff; background: rgba(54,117,224,.12); }
+.nav-item-active { background: linear-gradient(90deg,rgba(37,99,235,.25),rgba(37,99,235,.08)); color: #a9cdff; box-shadow: inset 2px 0 #4b91ff; }
+.nav-count { background: #2563eb; color: #fff; }
+.sidebar-help { border-color: #1e3552; background: #0b1b30; color: #cad9ed; }
+.help-icon { background: #173968; color: #87b7ff; }
+.sidebar-profile { border-top-color: #1c3049; }
+.workspace-main { background: transparent; }
+.topbar { background: rgba(7,17,31,.88); border-bottom-color: #1b2d44; }
+.breadcrumb { color: #758ba7; }
+.breadcrumb-divider { color: #405773; }
+.breadcrumb strong { color: #e7f0ff; }
+.global-search { background: #0d1c30; border-color: #263d5b; color: #8198b5; }
+.global-search:focus-within { background: #10233c; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+.global-search input { color: #eef4ff; }
+.global-search input::placeholder { color: #6f85a1; }
+.icon-button { color: #9db3ce; }
+.icon-button:hover { color: #fff; background: #142944; }
+.content-topline-sub { color: #758ba6; }
+.eyebrow { color: #6ea5f5; }
+.section-heading h1 { color: #f3f7ff; }
+.section-heading p { color: #91a6c1; }
+.panel { background: linear-gradient(150deg,#0d1c30,#0a1728); border-color: #1d324c; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.panel:hover { border-color: #29476d; }
+.metric-card { position: relative; overflow: hidden; min-height: 126px; padding: 17px 18px 15px; background: linear-gradient(145deg,#102541,#0b192b); border-color: #29466a; }
+.metric-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg,#6db0ff,#2563eb); }
+.metric-card-top { color: #9ab0cb; }
+.metric-icon { background: #173968; color: #91c2ff; border: 1px solid #28518a; }
+.metric-amber .metric-icon { background: #3b2d17; color: #f5c56a; border-color: #64491c; }
+.metric-blue .metric-icon { background: #163968; color: #8ec2ff; border-color: #28518a; }
+.metric-value { color: #f5f8ff; font-size: 31px; }
+.metric-card-bottom { color: #7189a6; }
+.metric-card-bottom span:last-child { color: #7db2ff; }
+.dashboard-panel { padding: 19px; }
+.panel-heading h3 { color: #e8f1ff; }
+.panel-heading p { color: #8298b4; }
+.panel-heading > svg { color: #7090b8; }
+.appointment-row, .task-row, .operation-stat { border-color: #1e334d; }
+.appointment-time strong, .appointment-person strong, .appointment-clinician strong { color: #e5efff; }
+.appointment-time span, .appointment-person span, .appointment-clinician span { color: #8197b3; }
+.appointment-row:hover, .inbox-preview-row:hover, .task-row:hover { background: rgba(53,112,202,.08); }
+.text-action { color: #79b0ff; }
+.inbox-preview-row { border-color: #1e334d; color: #e5efff; }
+.inbox-preview-copy strong { color: #eaf2ff; }
+.inbox-preview-copy span { color: #a6b8d0; }
+.inbox-preview-copy small { color: #7188a5; }
+.inbox-note { background: #102744; color: #a6c6f2; }
+.task-copy strong, .operation-stat strong { color: #e8f1ff; }
+.task-copy span, .task-due small, .operation-stat span { color: #8198b4; }
+.operation-icon { background: #153968; color: #8bbaff; }
+.operation-icon.teal { background: #123c54; color: #80d5f3; }
+.operation-icon.violet { background: #2c2353; color: #b9a4ff; }
+.operation-period { color: #6382a9; }
+.quick-actions .button-secondary { background: #122946; border-color: #2a4770; color: #d8e8ff; }
+
+/* CampusTrader-inspired operational module cards */
+.module-section { margin: 18px 0 15px; }
+.module-section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 0 0 11px; }
+.module-section-heading h3 { margin: 4px 0 3px; color: #eff5ff; font-size: 15px; font-weight: 760; letter-spacing: -.35px; }
+.module-section-heading p { margin: 0; color: #8298b3; font-size: 10px; }
+.module-section-meta { color: #6e8bb0; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.module-card-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 11px; }
+.module-card { position: relative; display: flex; align-items: flex-start; gap: 11px; width: 100%; min-height: 112px; padding: 14px; text-align: left; border: 1px solid #203a5b; border-radius: 12px; background: linear-gradient(145deg,#112641 0%,#0b192a 100%); color: #eaf2ff; box-shadow: 0 7px 20px rgba(0,0,0,.12); transition: transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease; cursor: pointer; }
+.module-card:hover { transform: translateY(-2px); border-color: #4b8fff; background: linear-gradient(145deg,#17345b,#0e1d32); box-shadow: 0 14px 30px rgba(21,80,180,.18); }
+.module-card:focus-visible { outline: 2px solid #73adff; outline-offset: 3px; }
+.module-card-icon { width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center; border-radius: 10px; background: #183d71; border: 1px solid #2c5897; color: #9bc7ff; }
+.module-card-content { min-width: 0; display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; }
+.module-card-content strong { color: #f2f7ff; font-size: 11px; line-height: 1.3; font-weight: 760; }
+.module-card-content small { color: #91a8c5; font-size: 8.5px; line-height: 1.4; }
+.module-card-content em { margin-top: 4px; color: #73aaff; font-size: 8px; line-height: 1.2; font-style: normal; font-weight: 700; }
+.module-card-arrow { position: absolute; top: 13px; right: 12px; color: #648fca; }
+.module-card:hover .module-card-arrow { color: #a8ceff; }
+
+/* Tables, filters, forms and dialogs */
+.data-table th { background: #10223a; color: #7f98b7; border-bottom-color: #203853; }
+.data-table td { color: #bdcbe0; border-bottom-color: #1b3048; }
+.data-table tbody tr:hover { background: #10233c; }
+.table-toolbar, .table-footer { background: #0c1a2c; border-color: #1c3049; color: #91a5bf; }
+.table-main, .table-person strong { color: #e5efff; }
+.table-person span, .table-secondary { color: #8298b4; }
+.text-input, .text-area, select, input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="number"], textarea { background: #0b1a2d; border-color: #29425f; color: #edf4ff; }
+.text-input:focus, .text-area:focus, select:focus, input:focus, textarea:focus { border-color: #4b91ff; box-shadow: 0 0 0 3px rgba(59,130,246,.13); outline: none; }
+input::placeholder, textarea::placeholder { color: #6e84a1; }
+.field-label { color: #c4d3e7; }
+.field-hint { color: #7d93af; }
+.form-section, .form-divider { border-color: #203651; }
+.form-checkbox-row { background: #10233b; border-color: #29435f; }
+.form-checkbox-row strong { color: #dce9fb; }
+.form-checkbox-row small { color: #93a8c3; }
+.modal-backdrop { background: rgba(0,6,16,.78); backdrop-filter: blur(7px); }
+.modal { background: #0c1b2e; border: 1px solid #2a4361; box-shadow: 0 24px 80px rgba(0,0,0,.55); color: #edf4ff; }
+.modal-header { border-bottom-color: #203651; }
+.modal-header h2 { color: #f2f7ff; }
+.modal-header p { color: #91a6c1; }
+.modal-footer { border-top-color: #203651; }
+.button-primary { background: linear-gradient(135deg,#347ef2,#1d58d4); border-color: #3d83f3; color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,.20); }
+.button-primary:hover { background: linear-gradient(135deg,#4b91ff,#2563eb); border-color: #6ca6ff; }
+.button-secondary, .button-outline { background: #122640; border-color: #2a466b; color: #dceaff; }
+.button-secondary:hover, .button-outline:hover { background: #193354; border-color: #477cbb; }
+.button-ghost { color: #a4b7d0; }
+.button-ghost:hover { background: #142943; color: #f5f8ff; }
+.icon-button { background: #0e2036; border-color: #253e5c; }
+.badge-neutral { color: #b4c3d7; background: #17283d; border-color: #2a3d58; }
+.badge-green { color: #80ddb4; background: #10382e; border-color: #1c5d49; }
+.badge-amber { color: #f2c773; background: #392c16; border-color: #685022; }
+.badge-red { color: #ff9b9b; background: #3c2028; border-color: #6c343f; }
+.badge-blue { color: #9bc8ff; background: #142f52; border-color: #294f7d; }
+.badge-purple { color: #c5b4ff; background: #2a2250; border-color: #51407e; }
+
+/* Patient portal */
+.patient-shell { min-height: 100vh; background: #07111f; color: #eef4ff; }
+.patient-header { background: rgba(7,17,31,.92); border-bottom-color: #1b2d44; }
+.patient-nav-item { color: #8ea3bd; }
+.patient-nav-item:hover { color: #fff; }
+.patient-nav-active { color: #9dc6ff; border-bottom-color: #438cff; }
+.patient-header-actions button { color: #a8bcda; }
+.patient-header-actions button:hover { color: #fff; }
+.patient-page-wrap { color: #eaf2ff; }
+.patient-page-topline > span { color: #80b4ff; }
+.patient-welcome h1, .patient-page-heading h1 { color: #f5f8ff; }
+.patient-welcome p, .patient-page-heading p { color: #95a9c3; }
+.patient-welcome-mark { background: #112b4d; border-color: #274b7a; color: #9cc8ff; }
+.patient-home-grid, .patient-home-lower, .patient-care-layout, .patient-message-layout, .patient-profile-layout { color: #e8f1ff; }
+.patient-next-appointment, .patient-care-summary, .patient-home-medications, .patient-care-team-card, .patient-followup-card, .patient-record-panel, .patient-message-detail, .patient-profile-card, .patient-profile-form, .patient-panel, .patient-appointment-card, .patient-instruction-card { background: linear-gradient(150deg,#10233b,#0b192a); border: 1px solid #203954; color: #eaf2ff; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+.patient-panel-kicker, .patient-appointment-title p, .patient-appointment-details span, .patient-record-details, .patient-message-list small, .patient-profile-muted { color: #8ea5c0; }
+.patient-appointment-title h2, .patient-record-title, .patient-record-item strong, .patient-instruction-item strong { color: #eaf2ff; }
+.patient-calendar-symbol, .patient-care-icon { background: #173b6d; color: #95c4ff; }
+.patient-record-item, .patient-instruction-item, .patient-appointment-details { border-color: #203954; }
+.patient-record-date { background: #173968; color: #a4ccff; }
+.patient-record-dotline { background: #294564; }
+.patient-record-summary .panel { background: #112640; border-color: #294361; }
+.patient-record-summary strong { color: #f4f8ff; }
+.patient-record-summary span { color: #8da5c1; }
+.patient-instruction-item > span { color: #80b5ff; }
+.patient-instruction-item p { color: #a3b5cc; }
+.patient-instruction-safety { background: #102943; color: #a5c1e4; }
+.patient-home-quicklinks button { background: #112743; border-color: #2a4566; color: #d9e8ff; }
+.patient-home-quicklinks button:hover { background: #17365a; border-color: #4a88da; }
+.patient-message-list, .patient-message-detail, .patient-message-thread { background: #0d1c30; border-color: #203954; }
+.patient-message-list button, .patient-message-item { border-color: #203954; color: #dae7f8; }
+.patient-message-list button:hover, .patient-message-list button.active { background: #143156; }
+.patient-message-bubble { background: #142b47; color: #eaf2ff; }
+.patient-message-bubble.patient { background: #164d9d; color: #fff; }
+.patient-edit-form input, .patient-edit-form textarea { background: #0b1a2d; border-color: #29425f; color: #edf4ff; }
+.accessibility-trigger { color: #a9c6ea; }
+.patient-notification, .patient-user-button { color: #c2d4ec; }
+.patient-mobile-nav { background: rgba(6,15,28,.96); border-top-color: #203650; }
+.patient-mobile-nav button { color: #7188a7; }
+.patient-mobile-nav button.patient-mobile-active { color: #81b6ff; }
+
+/* Layout refinements */
+@media (max-width: 1100px) { .module-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 720px) {
+  .module-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .module-card { min-height: 124px; gap: 8px; padding: 11px; }
+  .module-card-icon { width: 31px; height: 31px; flex-basis: 31px; }
+  .module-card-content strong { font-size: 10px; }
+  .module-card-content small { font-size: 8px; }
+  .module-card-content em { font-size: 7px; }
+  .module-section-heading { align-items: flex-start; }
+  .module-section-meta { display: none; }
+  .metric-card { min-height: 116px; padding: 13px; }
+  .launch-page { padding-left: 20px; padding-right: 20px; }
+  .launch-header-right { gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .module-card { transition: none; } }
