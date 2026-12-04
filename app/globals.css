@@ -1274,3 +1274,119 @@ input::placeholder, textarea::placeholder { color: #6e84a1; }
   .launch-header-right { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .module-card { transition: none; } }
+
+
+/* Deep-screen legibility pass: calendar, profile, review and patient detail views */
+.form-note { background:#102744; color:#b9cce5; border:1px solid #29496e; }
+.form-note svg { color:#82b8ff; }
+.calendar-item-date, .calendar-item-time { color:#d9e7fb; }
+.calendar-item > div strong { color:#ecf4ff; }
+.calendar-item > div small { color:#92a8c3; }
+.appointment-summary { background:#10233b; color:#93c2ff; border:1px solid #2a466b; border-radius:10px; }
+.appointment-summary strong { color:#f1f6ff; }
+.appointment-summary span { color:#91a7c2; }
+.profile-context, .profile-subline, .profile-contactline { color:#99aec9; }
+.profile-hero-main > .avatar { background:#173d70; color:#b8d8ff; border-color:#35639a; }
+.profile-name-row h1 { color:#f0f6ff; }
+.profile-contactline svg { color:#85b7f5; }
+.profile-tab { color:#8da4c0; border-bottom-color:transparent; }
+.profile-tab:hover { color:#e6f1ff; }
+.profile-tab-active { color:#93c3ff; border-color:#438cff; }
+.review-item-copy strong { color:#e7f0ff; }
+.review-item-copy span, .review-item-copy small { color:#91a8c3; }
+.institution-profile-mark { background:#173968; color:#a8ceff; }
+.institution-profile-copy h2 { color:#f1f6ff; }
+.institution-profile-copy p, .institution-contact { color:#91a7c1; }
+.settings-icon { color:#9bc7ff; background:#173968; border:1px solid #2b5181; }
+.settings-panel-heading h3, .settings-profile-row strong { color:#eaf2ff; }
+.settings-panel-heading p, .settings-profile-row span, .settings-profile-row small { color:#91a7c1; }
+.settings-danger { border-color:#6b3441; }
+.settings-danger .settings-icon { color:#ff9eaa; background:#3e202a; border-color:#6c3947; }
+.settings-compact .settings-panel { background:#0c1b2e; }
+
+/* Patient home, care, history, communication and profile */
+.patient-appointment-footer { color:#91a8c3; border-color:#203954; }
+.patient-appointment-footer button, .patient-inline-link { color:#8dbdff; }
+.patient-empty-appointment h2 { color:#edf4ff; }
+.patient-empty-appointment p { color:#9db1ca; }
+.patient-panel-heading h3, .patient-section-heading h3 { color:#edf4ff; }
+.patient-section-heading p { color:#94a9c3; }
+.patient-soft-icon { color:#9ac7ff; background:#173968; border:1px solid #2b5181; }
+.patient-message-from strong { color:#eaf2ff; }
+.patient-message-from span { color:#90a7c2; }
+.patient-latest-message p { color:#a4b7d0; }
+.patient-step-dot { background:#f0bb57; }
+.patient-next-step strong { color:#e4efff; }
+.patient-next-step small { color:#91a8c4; }
+.patient-home-quicklinks button { background:#10243d; border-color:#2a4668; }
+.patient-home-quicklinks button > span { background:#173968; color:#9bc7ff; }
+.patient-home-quicklinks strong { color:#e5efff; }
+.patient-home-quicklinks small { color:#91a8c3; }
+.patient-home-quicklinks button > svg { color:#7e9fc9; }
+.patient-safety-caption { color:#92a9c4; }
+.patient-safety-caption svg { color:#89baff; }
+.patient-footer { border-top-color:#203954; color:#8098b6; }
+.patient-page-heading h1 { color:#f2f7ff; }
+.patient-page-heading p { color:#95abc6; }
+.patient-record-top h3 { color:#eaf2ff; }
+.patient-record-top p { color:#8fa6c2; }
+.patient-record-summary-text { color:#b4c5db; }
+.patient-record-details { background:#0a192a; border-color:#29425f; color:#b4c5dc; }
+.patient-record-details strong { color:#d8e7fb; }
+.patient-record-details p { color:#9cb1cb; }
+.patient-record-release { color:#8bbcff; }
+.patient-accordion-trigger { color:#c0d0e4; }
+.patient-accordion-trigger > span svg { color:#8cbaff; }
+.patient-accordion-trigger strong { color:#e6f0ff; }
+.patient-accordion-trigger small { color:#8fa6c2; }
+.patient-medication-history strong { color:#eaf2ff; }
+.patient-medication-history span, .patient-medication-history small, .patient-medication-history p { color:#9bb0ca; }
+.patient-care-notice { background:#102947; border-color:#2b4a71; color:#9fc8ff; }
+.patient-care-notice strong { color:#d9eaff; }
+.patient-care-notice span { color:#a0b8d5; }
+.care-instructions-panel h3 { color:#eaf2ff; }
+.care-instructions-panel p, .care-instructions-panel ul { color:#a2b7d0; }
+.patient-appointment-card-date { background:#173968; color:#b7d7ff; }
+.patient-appointment-card-copy strong { color:#edf4ff; }
+.patient-appointment-card-copy span, .patient-appointment-card-copy small, .patient-appointment-card-copy p { color:#9cb1cb; }
+.patient-thread-card { border-color:#203954; }
+.patient-thread-card:hover, .patient-thread-selected { background:#142c49; }
+.patient-thread-card strong { color:#eaf2ff; }
+.patient-thread-card small, .patient-thread-card p { color:#9aafca; }
+.patient-message-detail-header strong { color:#edf4ff; }
+.patient-message-detail-header span { color:#91a7c2; }
+.patient-chat-row > span { color:#93a9c5; }
+.patient-chat-row > div { background:#142a45; border-color:#2a4668; color:#dce9fb; }
+.patient-chat-row small { color:#91a8c3; }
+.patient-chat-own > div { background:#16498d; border-color:#2862ad; color:#fff; }
+.patient-message-composer textarea { background:#0b1a2d; border-color:#29425f; color:#edf4ff; }
+.patient-message-composer textarea:focus { border-color:#4b91ff; }
+.patient-message-composer > div > span { color:#94a9c3; }
+.patient-profile-banner { background:#112b49; border-color:#2a4a70; }
+.patient-profile-banner h2 { color:#edf4ff; }
+.patient-profile-banner span, .patient-profile-facts span { color:#9bb2ce; }
+.patient-profile-facts strong { color:#e8f1ff; }
+.patient-profile-accessibility { background:#0d1f34; border-color:#263f5f; color:#92c1ff; }
+.patient-profile-accessibility strong { color:#e5efff; }
+.patient-profile-accessibility small { color:#91a8c4; }
+.patient-profile-accessibility > svg:last-child { color:#88a9d1; }
+.patient-profile-form-footer > span { color:#9fc8ff; }
+.patient-privacy-panel { background:#102742; color:#9cc8ff; border:1px solid #2a4b70; }
+.patient-privacy-panel strong { color:#e0edff; }
+.patient-privacy-panel p { color:#a0b8d5; }
+
+/* Strong contrast mode remains available to patients */
+.patient-high-contrast .patient-page-wrap,
+.patient-high-contrast .patient-page-heading h1,
+.patient-high-contrast .patient-welcome h1 { color:#fff; }
+.patient-high-contrast .panel,
+.patient-high-contrast .patient-next-appointment,
+.patient-high-contrast .patient-care-summary,
+.patient-high-contrast .patient-record-panel,
+.patient-high-contrast .patient-appointment-card,
+.patient-high-contrast .patient-message-detail,
+.patient-high-contrast .patient-profile-card { border-color:#6d91bf; box-shadow:0 0 0 1px rgba(139,186,255,.16); }
+.patient-high-contrast .patient-page-heading p,
+.patient-high-contrast .patient-welcome p,
+.patient-high-contrast .patient-section-heading p,
+.patient-high-contrast .patient-record-details p { color:#d0dff2; }
