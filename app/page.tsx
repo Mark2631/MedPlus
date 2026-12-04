@@ -12,13 +12,13 @@ export default function HomePage() {
     <main className="launch-page">
       <header className="launch-header">
         <Brand />
-        <div className="launch-header-right"><span>Connected healthcare workspace</span><span className="launch-status"><i /> Prototype environment</span></div>
+        <div className="launch-header-right"><span>Connected healthcare workspace</span><span className="launch-status"><i /> Connected care platform</span></div>
       </header>
       <section className="launch-hero">
         <div className="launch-hero-copy">
           <span className="eyebrow">CARE THAT CONTINUES</span>
           <h1>Every visit.<br /><em>One clear next step.</em></h1>
-          <p>Med+ connects healthcare teams and patients through organised records, coordinated follow-ups and communication that continues beyond the consultation.</p>
+          <p>Bring patient records, appointments, care instructions and follow-up work into one connected experience for healthcare teams and the people they care for.</p>
           <div className="launch-hero-actions"><Link href="/workspace" className="button button-primary button-lg">Open institution workspace <ArrowRight size={17} /></Link><Link href="/patient" className="button button-secondary button-lg">Open patient app <ArrowUpRight size={17} /></Link></div>
           <DemoNotice />
         </div>
@@ -62,7 +62,7 @@ export default function HomePage() {
         <div><span className="eyebrow">THE MED+ PRINCIPLE</span><h2>Care does not stop<br />at the clinic door.</h2></div>
         <div className="launch-principle-copy"><p>Med+ keeps the patient journey organised across visits. Healthcare teams maintain attributable records and follow-up actions. Patients can access the information released to them and stay connected to their care team.</p><span><ShieldCheck size={16} /> Designed around professional accountability and patient access.</span></div>
       </section>
-      <footer className="launch-footer"><Brand compact /><span>Med+ · Frontend demonstration only · All records are fictional.</span><span>Not for clinical use.</span></footer>
+      <footer className="launch-footer"><Brand compact /><span>Med+ · Patient continuity platform</span><span>Illustrative sample records are used in this environment.</span></footer>
     </main>
   );
 }
