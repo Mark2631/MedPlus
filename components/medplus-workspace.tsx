@@ -138,7 +138,6 @@ function buildQueue(state: DemoState): QueueItem[] {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const todayKey = dateKey(today);
   const bucket = (item: QueueItem) => {
     if (item.kind === "Follow-up" && item.dueSort < today.getTime()) return 0;
     if (item.kind === "Follow-up" && item.dueSort < today.getTime() + 86400000) return 1;
@@ -253,6 +252,16 @@ export function MedplusWorkspace() {
       encounters: current.encounters.map((item) => item.id === encounterId ? { ...item, releasedToPatient: true } : item),
     }));
     notify("Reviewed encounter released to the patient view.");
+  };
+
+  const releaseMedication = (medicationId: string) => {
+    const medication = state.medications.find((item) => item.id === medicationId);
+    if (!medication) return;
+    update((current) => ({
+      ...current,
+      medications: current.medications.map((item) => item.id === medicationId ? { ...item, releasedToPatient: true } : item),
+    }));
+    notify("Prescription instructions released to the patient view.");
   };
 
   const markCareMessageRead = (threadId: string) => {
@@ -435,7 +444,7 @@ export function MedplusWorkspace() {
               <section className="m-section-block">
                 <div className="m-section-head"><div><h2>Prescriptions</h2><p>Prescription and pharmacy states are tracked separately.</p></div></div>
                 <div className="m-prescription-list">
-                  {localMedications.map((medication) => <div className="m-prescription-row" key={medication.id}><span><strong>{patientFor(state.patients, medication.patientId)?.name ?? "Unknown patient"}</strong><small>{medication.name} · {medication.displayStrength}</small></span><span><Status tone={medication.pharmacyStatus === "Dispensed" ? "green" : "amber"}>{medication.pharmacyStatus}</Status><small>{medication.releasedToPatient ? "Released to patient" : "Not released"}</small></span></div>)}
+                  {localMedications.map((medication) => <div className="m-prescription-row" key={medication.id}><span><strong>{patientFor(state.patients, medication.patientId)?.name ?? "Unknown patient"}</strong><small>{medication.name} · {medication.displayStrength}</small></span><span><Status tone={medication.pharmacyStatus === "Dispensed" ? "green" : "amber"}>{medication.pharmacyStatus}</Status><small>{medication.releasedToPatient ? "Released to patient" : "Not released"}</small>{!medication.releasedToPatient ? <button className="m-text-action" onClick={() => releaseMedication(medication.id)}>Release instructions <ArrowRight size={13} /></button> : null}</span></div>)}
                   {localMedications.length === 0 ? <p className="m-muted">No prescription records in this institution.</p> : null}
                 </div>
               </section>
