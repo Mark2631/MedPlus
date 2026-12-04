@@ -250,7 +250,7 @@ export function MedplusPatient() {
                 {localEncounters.map((encounter) => <article key={encounter.id} className="m-patient-timeline-item">
                   <div className="m-patient-timeline-date">{formatDate(encounter.date, { day: "numeric", month: "short" })}</div>
                   <span className="m-patient-timeline-marker" />
-                  <div className="m-patient-timeline-copy"><div><strong>{encounter.type}</strong><PatientStatus tone="green">Released to you</PatientStatus></div><span>{encounter.department} · {encounter.clinician}</span><p>{encounter.summary}</p><details><summary>View released details</summary><div><strong>Assessment</strong><p>{encounter.assessment}</p><strong>Plan recorded</strong><p>{encounter.plan}</p></div></details></div>
+                  <div className="m-patient-timeline-copy"><div><strong>{encounter.type}</strong><PatientStatus tone="green">Released to you</PatientStatus></div><span>{encounter.department} · {encounter.clinician}</span><p>{encounter.summary}</p><details><summary>View released details</summary><div className="m-release-note"><ShieldCheck size={13} /><span>Only the visit summary approved for patient release is shown here.</span></div></details></div>
                 </article>)}
                 {!localEncounters.length ? <p className="m-patient-empty-inline">No records have been released to you yet.</p> : null}
               </div>
