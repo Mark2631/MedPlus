@@ -301,6 +301,7 @@ export function MedplusWorkspace() {
           <button className={cx((view === "patients" || view === "patient") && "active")} onClick={() => setView("patients")}><Users size={18} /><span>Patients</span></button>
           <button className={cx(view === "records" && "active")} onClick={() => setView("records")}><FileText size={18} /><span>Records</span></button>
           <button className={cx(view === "messages" && "active")} onClick={() => setView("messages")}><MessageSquareText size={18} /><span>Messages</span>{unreadCount > 0 ? <b>{unreadCount}</b> : null}</button>
+          <button className={cx(view === "queue" && queueFilter === "Follow-ups" && "active")} onClick={() => { setQueueFilter("Follow-ups"); setView("queue"); }}><CalendarClock size={18} /><span>Follow-ups</span></button>
         </nav>
         <div className="m-sidebar-bottom">
           <div className="m-sidebar-rule" />
@@ -490,6 +491,13 @@ export function MedplusWorkspace() {
           <footer className="m-staff-footer"><span>Med⁺ · Demonstration build</span><span>Fictional records · Browser-local state · Not for clinical use</span></footer>
         </main>
       </div>
+      <nav className="m-staff-bottom-nav" aria-label="Institution navigation">
+        <button className={cx(view === "queue" && queueFilter !== "Follow-ups" && "active")} onClick={() => { setQueueFilter("All items"); setView("queue"); }}><Inbox /><small>Queue</small></button>
+        <button className={cx((view === "patients" || view === "patient") && "active")} onClick={() => setView("patients")}><Users /><small>Patients</small></button>
+        <button className={cx(view === "records" && "active")} onClick={() => setView("records")}><FileText /><small>Records</small></button>
+        <button className={cx(view === "messages" && "active")} onClick={() => setView("messages")}><MessageSquareText /><small>Messages</small></button>
+        <button className={cx(view === "queue" && queueFilter === "Follow-ups" && "active")} onClick={() => { setQueueFilter("Follow-ups"); setView("queue"); }}><CalendarClock /><small>Follow-ups</small></button>
+      </nav>
       {toast ? <div className="m-toast" role="status">{toast}</div> : null}
     </div>
   );
