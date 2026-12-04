@@ -140,8 +140,8 @@ function buildQueue(state: DemoState): QueueItem[] {
   today.setHours(0, 0, 0, 0);
   const todayKey = dateKey(today);
   const bucket = (item: QueueItem) => {
-    if (item.kind === "Follow-up" && item.due < formatDate(todayKey)) return 0;
-    if (item.kind === "Follow-up" && item.dueSort >= today.getTime() && item.dueSort < today.getTime() + 86400000) return 1;
+    if (item.kind === "Follow-up" && item.dueSort < today.getTime()) return 0;
+    if (item.kind === "Follow-up" && item.dueSort < today.getTime() + 86400000) return 1;
     if (!item.owner || item.owner === "Unassigned") return 2;
     return 3;
   };
