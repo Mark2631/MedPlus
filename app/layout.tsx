@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./medplus.css";
 
 export const metadata: Metadata = {
-  title: "Med+ | Connected care, clearly managed",
-  description: "A connected healthcare institution and patient continuity platform.",
+  title: "Med+ | Care continues between visits",
+  description: "A patient-centred care coordination prototype connecting healthcare teams and patients.",
   applicationName: "Med+",
   robots: { index: false, follow: false },
 };
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07111f",
+  themeColor: "#f4f6f2",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
