@@ -57,6 +57,20 @@ const initials = (value: string) => value.split(" ").filter(Boolean).slice(0, 2)
 const patientName = (patients: Patient[], id: string) => patients.find((patient) => patient.id === id)?.name ?? "Unknown patient";
 const patientMrn = (patients: Patient[], id: string) => patients.find((patient) => patient.id === id)?.mrn ?? "—";
 
+function downloadCsv(filename: string, rows: string[][]) {
+  const escapeCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const content = rows.map((row) => row.map(escapeCell).join(",")).join("\\r\\n");
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
 function statusTone(status: string): "neutral" | "green" | "amber" | "red" | "blue" | "purple" {
   if (["Completed", "Confirmed", "Active", "Dispensed", "Resolved"].includes(status)) return "green";
   if (["Open", "Requested", "In progress", "Review requested", "Checked in"].includes(status)) return "amber";
@@ -307,6 +321,11 @@ export function WorkspaceApp() {
     notify(`Appointment marked ${status.toLowerCase()}.`);
   };
 
+  const completeEncounter = (encounterId: string) => {
+    update((current) => ({ ...current, encounters: current.encounters.map((encounter) => encounter.id === encounterId ? { ...encounter, status: "Completed" } : encounter) }));
+    notify("Encounter marked completed in the demo.");
+  };
+
   const updateDispensingStatus = (medicationId: string) => {
     update((current) => ({
       ...current,
@@ -394,8 +413,7 @@ export function WorkspaceApp() {
           <div className="topbar-actions">
             <label className="global-search">
               <Search size={16} />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search patients, records…" aria-label="Search this workspace" />
-              <kbd>⌘ K</kbd>
+              <input value={search} onChange={(event) => { const value = event.target.value; setSearch(value); if (value.trim()) { setActiveView("patients"); setMobileNavOpen(false); } }} placeholder="Search patients…" aria-label="Search patients" />
             </label>
             <IconButton label="Help and support"><CircleHelp size={18} /></IconButton>
             <IconButton label="Notifications" className="notification-button" onClick={() => setView("inbox")}><Bell size={18} /><i /></IconButton>
@@ -454,6 +472,7 @@ export function WorkspaceApp() {
                 update((current) => ({ ...current, careInstructions: current.careInstructions.map((item) => item.id === instructionId ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
                 notify("Care instruction visibility updated in the demo.");
               }}
+              onCompleteEncounter={completeEncounter}
             />
           ) : null}
 
@@ -468,7 +487,7 @@ export function WorkspaceApp() {
           ) : null}
 
           {activeView === "records" ? (
-            <RecordsView encounters={state.encounters} patients={state.patients} onNew={() => setModal("encounter")} onOpenPatient={openPatient} onRelease={(id) => {
+            <RecordsView encounters={state.encounters} patients={state.patients} onNew={() => setModal("encounter")} onOpenPatient={openPatient} onCompleteEncounter={completeEncounter} onRelease={(id) => {
               update((current) => ({ ...current, encounters: current.encounters.map((item) => item.id === id ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
               notify("Publication status updated.");
             }} />
@@ -749,7 +768,10 @@ function PatientsView({ patients, search, onOpenPatient, onAdd }: { patients: Pa
           <div className="toolbar-tabs">
             {["All patients", "Active", "Follow-up", "Archived"].map((item) => <button key={item} className={cx("toolbar-tab", filter === item && "toolbar-tab-active")} onClick={() => setFilter(item)}>{item}<span>{item === "All patients" ? patients.length : patients.filter((patient) => patient.status === item).length}</span></button>)}
           </div>
-          <div className="toolbar-right"><Badge tone="neutral">{filtered.length} records</Badge><Button size="sm" variant="secondary"><Download size={14} /> Export</Button></div>
+          <div className="toolbar-right"><Badge tone="neutral">{filtered.length} records</Badge><Button size="sm" variant="secondary" onClick={() => downloadCsv("medplus-patients-demo.csv", [
+            ["Name", "MRN", "Date of birth", "Phone", "Email", "Status"],
+            ...filtered.map((patient) => [patient.name, patient.mrn, patient.dateOfBirth, patient.phone, patient.email, patient.status]),
+          ])}><Download size={14} /> Export CSV</Button></div>
         </div>
         <div className="data-table-wrap">
           <table className="data-table">
@@ -777,7 +799,7 @@ function PatientsView({ patients, search, onOpenPatient, onAdd }: { patients: Pa
 }
 
 function PatientDetailView({
-  patient, encounters, appointments, medications, careInstructions, threads, onBack, onNewEncounter, onNewPrescription, onNewInstruction, onNewAppointment, onNewTask, onRelease, onToggleMedicationRelease, onToggleInstructionRelease,
+  patient, encounters, appointments, medications, careInstructions, threads, onBack, onNewEncounter, onNewPrescription, onNewInstruction, onNewAppointment, onNewTask, onRelease, onToggleMedicationRelease, onToggleInstructionRelease, onCompleteEncounter,
 }: {
   patient: Patient;
   encounters: Encounter[];
@@ -794,6 +816,7 @@ function PatientDetailView({
   onRelease: (id: string) => void;
   onToggleMedicationRelease: (id: string) => void;
   onToggleInstructionRelease: (id: string) => void;
+  onCompleteEncounter: (id: string) => void;
 }) {
   type Tab = "overview" | "history" | "medications" | "care" | "appointments" | "communication";
   const [tab, setTab] = useState<Tab>("overview");
@@ -829,13 +852,13 @@ function PatientDetailView({
           </div>
           <Panel className="detail-panel profile-recent">
             <div className="panel-heading"><div><h3>Recent encounters</h3><p>Latest documented visits</p></div><button className="text-action" onClick={() => setTab("history")}>View timeline <ArrowRight size={14} /></button></div>
-            {encounters.slice(0, 3).map((encounter) => <EncounterRow encounter={encounter} key={encounter.id} />)}
+            {encounters.slice(0, 3).map((encounter) => <EncounterRow encounter={encounter} key={encounter.id} onComplete={onCompleteEncounter} />)}
             {encounters.length === 0 ? <EmptyState title="No encounters yet" description="Start a new encounter to build the patient's health timeline." action={<Button size="sm" onClick={onNewEncounter}>Create encounter</Button>} /> : null}
           </Panel>
         </div>
       ) : null}
 
-      {tab === "history" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Health timeline</h3><p>Each encounter remains a separate record.</p></div><Button size="sm" onClick={onNewEncounter}><Plus size={15} /> New encounter</Button></div><div className="timeline-list">{encounters.sort((a, b) => b.date.localeCompare(a.date)).map((encounter) => <EncounterRow encounter={encounter} key={encounter.id} showRelease onRelease={onRelease} />)}</div>{encounters.length === 0 ? <EmptyState title="No history available" description="Encounters will appear here when created." /> : null}</Panel> : null}
+      {tab === "history" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Health timeline</h3><p>Each encounter remains a separate record.</p></div><Button size="sm" onClick={onNewEncounter}><Plus size={15} /> New encounter</Button></div><div className="timeline-list">{encounters.sort((a, b) => b.date.localeCompare(a.date)).map((encounter) => <EncounterRow encounter={encounter} key={encounter.id} showRelease onRelease={onRelease} onComplete={onCompleteEncounter} />)}</div>{encounters.length === 0 ? <EmptyState title="No history available" description="Encounters will appear here when created." /> : null}</Panel> : null}
 
       {tab === "medications" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Medication records</h3><p>Prescriptions and dispensing information for this patient.</p></div><div className="profile-hero-actions"><Badge tone="neutral">{medications.length} records</Badge><Button size="sm" onClick={onNewPrescription}><Plus size={14} /> New prescription</Button></div></div>{medications.map((medication) => <div className="medication-record-row" key={medication.id}><div className="medication-mini-icon"><Pill size={17} /></div><div className="medication-record-main"><strong>{medication.name}</strong><span>{medication.displayStrength}</span><small>{medication.directions}</small><small>{[medication.dose && `Dose: ${medication.dose}`, medication.route && `Route: ${medication.route}`, medication.frequency && `Frequency: ${medication.frequency}`, medication.duration && `Duration: ${medication.duration}`].filter(Boolean).join(" · ")}</small></div><div className="medication-record-meta"><Badge tone={statusTone(medication.status)}>{medication.status}</Badge><span>{medication.pharmacyStatus}</span><small>Prescriber: {medication.prescriber}</small><button className="text-action" onClick={() => onToggleMedicationRelease(medication.id)}>{medication.releasedToPatient ? "Hide from patient" : "Release to patient"}</button></div></div>)}{medications.length === 0 ? <EmptyState title="No medication records" description="Authorised medication records will appear here." /> : null}</Panel> : null}
 
@@ -854,13 +877,14 @@ function DetailField({ label, value }: { label: string; value: string }) {
 
 type DemoStateMedication = import("@/lib/demo-data").Medication;
 
-function EncounterRow({ encounter, showRelease = false, onRelease }: { encounter: Encounter; showRelease?: boolean; onRelease?: (id: string) => void }) {
+function EncounterRow({ encounter, showRelease = false, onRelease, onComplete }: { encounter: Encounter; showRelease?: boolean; onRelease?: (id: string) => void; onComplete?: (id: string) => void }) {
   return (
     <div className="encounter-row">
       <div className="encounter-date"><strong>{new Date(encounter.date).toLocaleDateString("en-KE", { day: "2-digit" })}</strong><span>{new Date(encounter.date).toLocaleDateString("en-KE", { month: "short" })}</span></div>
       <div className="encounter-copy"><strong>{encounter.type} <span>· {encounter.department}</span></strong><p>{encounter.summary}</p><small>{encounter.institution} · {encounter.clinician} · {timeLabel(encounter.date)}</small></div>
       <Badge tone={statusTone(encounter.status)}>{encounter.status}</Badge>
       {showRelease && onRelease ? <button className="text-action release-action" onClick={() => onRelease(encounter.id)}>{encounter.releasedToPatient ? "Hide from patient" : "Release to patient"}</button> : null}
+      {onComplete && encounter.status !== "Completed" ? <button className="text-action release-action" onClick={() => onComplete(encounter.id)}>Mark complete</button> : null}
     </div>
   );
 }
@@ -875,7 +899,7 @@ function AppointmentsView({ appointments, patients, onCreate, onOpenPatient, onU
       <SectionHeading eyebrow="SCHEDULE MANAGEMENT" title="Appointments" description="Manage patient bookings, attendance and follow-up visits." action={<Button onClick={onCreate}><Plus size={16} /> New appointment</Button>} />
       <div className="appointment-summary-row"><Panel className="appointment-summary"><CalendarDays size={19} /><div><strong>{appointments.filter((item) => item.status !== "Cancelled").length}</strong><span>Total bookings</span></div></Panel><Panel className="appointment-summary"><CheckCircle2 size={19} /><div><strong>{appointments.filter((item) => item.status === "Completed").length}</strong><span>Completed</span></div></Panel><Panel className="appointment-summary"><Clock3 size={19} /><div><strong>{appointments.filter((item) => item.status === "Requested").length}</strong><span>Awaiting confirmation</span></div></Panel><Panel className="appointment-summary"><Users size={19} /><div><strong>{new Set(appointments.map((item) => item.patientId)).size}</strong><span>Patients booked</span></div></Panel></div>
       <Panel className="table-panel">
-        <div className="table-toolbar"><div className="toolbar-tabs">{["All", "Confirmed", "Requested", "Checked in", "Completed"].map((item) => <button key={item} className={cx("toolbar-tab", statusFilter === item && "toolbar-tab-active")} onClick={() => setStatusFilter(item)}>{item}</button>)}</div><div className="toolbar-right"><div className="view-switch"><button className={layout === "list" ? "view-switch-active" : ""} onClick={() => setLayout("list")}>List</button><button className={layout === "calendar" ? "view-switch-active" : ""} onClick={() => setLayout("calendar")}>Calendar</button></div><Button variant="secondary" size="sm"><Filter size={14} /> Filter</Button></div></div>
+        <div className="table-toolbar"><div className="toolbar-tabs">{["All", "Confirmed", "Requested", "Checked in", "Completed"].map((item) => <button key={item} className={cx("toolbar-tab", statusFilter === item && "toolbar-tab-active")} onClick={() => setStatusFilter(item)}>{item}</button>)}</div><div className="toolbar-right"><div className="view-switch"><button className={layout === "list" ? "view-switch-active" : ""} onClick={() => setLayout("list")}>List</button><button className={layout === "calendar" ? "view-switch-active" : ""} onClick={() => setLayout("calendar")}>Calendar</button></div><Badge tone="neutral">{filtered.length} shown</Badge></div></div>
         {layout === "list" ? <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Date & time</th><th>Patient</th><th>Appointment</th><th>Clinician</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((appointment) => { const patient = patients.find((item) => item.id === appointment.patientId); return <tr key={appointment.id}><td><strong className="table-main">{dateLabel(appointment.startsAt, { month: "short", day: "numeric" })}</strong><small className="table-sub">{timeLabel(appointment.startsAt)}</small></td><td><button className="table-link" onClick={() => onOpenPatient(appointment.patientId)}>{patient?.name ?? "Unknown"}</button><small className="table-sub">{patient?.mrn}</small></td><td><span className="table-main">{appointment.type}</span><small className="table-sub">{appointment.reason}</small></td><td>{appointment.clinician}</td><td>{appointment.location}</td><td><Badge tone={statusTone(appointment.status)}>{appointment.status}</Badge></td><td><select className="table-select" aria-label="Update appointment status" value={appointment.status} onChange={(event) => onUpdateStatus(appointment.id, event.target.value as Appointment["status"])}><option>Confirmed</option><option>Checked in</option><option>Completed</option><option>Cancelled</option><option>No-show</option></select></td></tr>; })}</tbody></table>{filtered.length === 0 ? <EmptyState title="No appointments found" description="Change the selected status filter or create a booking." /> : null}</div> : <div className="calendar-preview"><div className="calendar-preview-header"><div><span className="eyebrow">SCHEDULE PREVIEW</span><h3>Upcoming visits</h3></div><Badge tone="neutral">Chronological view</Badge></div>{filtered.map((appointment) => <div className="calendar-item" key={appointment.id}><span className="calendar-item-date">{dateLabel(appointment.startsAt, { weekday: "short", day: "numeric", month: "short" })}</span><span className="calendar-item-time">{timeLabel(appointment.startsAt)}</span><div><strong>{patientName(patients, appointment.patientId)}</strong><small>{appointment.type} · {appointment.clinician}</small></div><Badge tone={statusTone(appointment.status)}>{appointment.status}</Badge></div>)}</div>}
         <div className="table-footer"><span>{filtered.length} appointments</span><span>Local demonstration data · No external calendar integration</span></div>
       </Panel>
@@ -883,7 +907,7 @@ function AppointmentsView({ appointments, patients, onCreate, onOpenPatient, onU
   );
 }
 
-function RecordsView({ encounters, patients, onNew, onOpenPatient, onRelease }: { encounters: Encounter[]; patients: Patient[]; onNew: () => void; onOpenPatient: (id: string) => void; onRelease: (id: string) => void }) {
+function RecordsView({ encounters, patients, onNew, onOpenPatient, onRelease, onCompleteEncounter }: { encounters: Encounter[]; patients: Patient[]; onNew: () => void; onOpenPatient: (id: string) => void; onRelease: (id: string) => void; onCompleteEncounter: (id: string) => void }) {
   const [filter, setFilter] = useState("All records");
   const [query, setQuery] = useState("");
   const filtered = [...encounters].sort((a, b) => b.date.localeCompare(a.date)).filter((encounter) => {
@@ -896,7 +920,7 @@ function RecordsView({ encounters, patients, onNew, onOpenPatient, onRelease }: 
       <SectionHeading eyebrow="CLINICAL DOCUMENTATION" title="Medical records" description="Review encounter records while preserving their source, author and history." action={<Button onClick={onNew}><Plus size={16} /> New encounter</Button>} />
       <Panel className="table-panel">
         <div className="table-toolbar"><div className="toolbar-tabs">{["All records", "Released to patient", "Internal only"].map((item) => <button className={cx("toolbar-tab", filter === item && "toolbar-tab-active")} key={item} onClick={() => setFilter(item)}>{item}</button>)}</div><label className="table-search"><Search size={15} /><input placeholder="Search records…" value={query} onChange={(event) => setQuery(event.target.value)} /></label></div>
-        <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Encounter</th><th>Patient</th><th>Date</th><th>Institution / department</th><th>Clinician</th><th>Status</th><th>Patient access</th><th /></tr></thead><tbody>{filtered.map((encounter) => <tr key={encounter.id}><td><span className="table-main">{encounter.type}</span><small className="table-sub">{encounter.id.toUpperCase()}</small></td><td><button className="table-link" onClick={() => onOpenPatient(encounter.patientId)}>{patientName(patients, encounter.patientId)}</button><small className="table-sub">{patientMrn(patients, encounter.patientId)}</small></td><td>{dateLabel(encounter.date)}</td><td><span className="table-main">{encounter.institution}</span><small className="table-sub">{encounter.department}</small></td><td>{encounter.clinician}</td><td><Badge tone={statusTone(encounter.status)}>{encounter.status}</Badge></td><td><Badge tone={encounter.releasedToPatient ? "green" : "neutral"}>{encounter.releasedToPatient ? "Released" : "Internal"}</Badge></td><td><button className="text-action" onClick={() => onRelease(encounter.id)}>{encounter.releasedToPatient ? "Revoke" : "Release"}</button></td></tr>)}</tbody></table>{filtered.length === 0 ? <EmptyState title="No records match" description="Try another search term or adjust the access filter." /> : null}</div>
+        <div className="data-table-wrap"><table className="data-table"><thead><tr><th>Encounter</th><th>Patient</th><th>Date</th><th>Institution / department</th><th>Clinician</th><th>Status</th><th>Patient access</th><th>Workflow</th></tr></thead><tbody>{filtered.map((encounter) => <tr key={encounter.id}><td><span className="table-main">{encounter.type}</span><small className="table-sub">{encounter.id.toUpperCase()}</small></td><td><button className="table-link" onClick={() => onOpenPatient(encounter.patientId)}>{patientName(patients, encounter.patientId)}</button><small className="table-sub">{patientMrn(patients, encounter.patientId)}</small></td><td>{dateLabel(encounter.date)}</td><td><span className="table-main">{encounter.institution}</span><small className="table-sub">{encounter.department}</small></td><td>{encounter.clinician}</td><td><Badge tone={statusTone(encounter.status)}>{encounter.status}</Badge></td><td><Badge tone={encounter.releasedToPatient ? "green" : "neutral"}>{encounter.releasedToPatient ? "Released" : "Internal"}</Badge></td><td><button className="text-action" onClick={() => onRelease(encounter.id)}>{encounter.releasedToPatient ? "Revoke" : "Release"}</button></td><td>{encounter.status === "Completed" ? <Badge tone="green">Complete</Badge> : <button className="text-action" onClick={() => onCompleteEncounter(encounter.id)}>Mark complete</button>}</td></tr>)}</tbody></table>{filtered.length === 0 ? <EmptyState title="No records match" description="Try another search term or adjust the access filter." /> : null}</div>
         <div className="table-footer"><span>{filtered.length} encounter records</span><span>Signed clinical records are not silently overwritten in this prototype.</span></div>
       </Panel>
     </>
@@ -986,11 +1010,11 @@ function SettingsView({ onReset }: { onReset: () => void }) {
   return (
     <>
       <SectionHeading eyebrow="WORKSPACE PREFERENCES" title="Settings" description="Personal preferences for the current demonstration workspace." />
-      <div className="settings-layout">
+      <div className={cx("settings-layout", toggles.compact && "settings-compact", toggles.highContrast && "settings-high-contrast")}>
         <Panel className="settings-panel"><div className="settings-panel-heading"><div className="settings-icon"><UserRound size={18} /></div><div><h3>Personal profile</h3><p>Signed-in demonstration user</p></div></div><div className="settings-profile-row"><Avatar name="Alex Morgan" size="lg" /><div><strong>Alex Morgan</strong><span>Clinician · General Practice</span><small>alex.morgan@meridian.example</small></div><Badge tone="blue">Demo user</Badge></div><div className="settings-form-grid"><DetailField label="Institution" value={DEMO_INSTITUTION.name} /><DetailField label="Workspace role" value="Clinician" /><DetailField label="Department" value="General Practice" /><DetailField label="Environment" value="Local demo" /></div></Panel>
         <Panel className="settings-panel"><div className="settings-panel-heading"><div className="settings-icon"><Bell size={18} /></div><div><h3>Notifications</h3><p>Choose which workspace updates are visible.</p></div></div><SettingToggle label="Appointment updates" description="Show appointment status and schedule updates." checked={toggles.reminders} onClick={() => toggle("reminders")} /><SettingToggle label="Inbox notifications" description="Show new patient conversation indicators." checked={toggles.inbox} onClick={() => toggle("inbox")} /></Panel>
         <Panel className="settings-panel"><div className="settings-panel-heading"><div className="settings-icon"><SlidersHorizontal size={18} /></div><div><h3>Display preferences</h3><p>Adjust the demonstration interface.</p></div></div><SettingToggle label="Compact tables" description="Use a denser row spacing in data tables." checked={toggles.compact} onClick={() => toggle("compact")} /><SettingToggle label="High contrast" description="Increase contrast for navigation and borders." checked={toggles.highContrast} onClick={() => toggle("highContrast")} /></Panel>
-        <Panel className="settings-panel settings-danger"><div className="settings-panel-heading"><div className="settings-icon"><AlertCircle size={18} /></div><div><h3>Demo data</h3><p>Restore the original fictional seed records on this browser.</p></div></div><div className="reset-row"><div><strong>Reset demonstration workspace</strong><span>This clears local changes and restores the initial demo data.</span></div><Button variant="danger" onClick={onReset}>Reset demo data</Button></div></Panel>
+        <Panel className="settings-panel settings-danger"><div className="settings-panel-heading"><div className="settings-icon"><AlertCircle size={18} /></div><div><h3>Demo data</h3><p>Restore the original fictional seed records on this browser.</p></div></div><div className="reset-row"><div><strong>Reset demonstration workspace</strong><span>This clears local changes and restores the initial demo data.</span></div><Button variant="danger" onClick={() => { if (window.confirm("Reset this browser's Med+ demonstration data to the original fictional records?")) onReset(); }}>Reset demo data</Button></div></Panel>
       </div>
     </>
   );
