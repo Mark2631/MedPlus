@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ArrowRight, ArrowUpRight, CalendarDays, FileHeart, HeartPulse,
   MessageSquareText, ShieldCheck, Users,
@@ -8,6 +9,8 @@ import {
 import { Brand, DemoNotice } from "@/components/brand";
 
 export default function HomePage() {
+  const [role, setRole] = useState<"institution" | "patient" | null>(null);
+  const [institution, setInstitution] = useState("Meridian Health Centre");
   return (
     <main className="launch-page">
       <header className="launch-header">
@@ -19,7 +22,31 @@ export default function HomePage() {
           <span className="eyebrow">CARE THAT CONTINUES</span>
           <h1>Every visit.<br /><em>One clear next step.</em></h1>
           <p>Bring patient records, appointments, care instructions and follow-up work into one connected experience for healthcare teams and the people they care for.</p>
-          <div className="launch-hero-actions"><Link href="/workspace" className="button button-primary button-lg">Open institution workspace <ArrowRight size={17} /></Link><Link href="/patient" className="button button-secondary button-lg">Open patient app <ArrowUpRight size={17} /></Link></div>
+          <div className="role-entry">
+            <span className="eyebrow">GET STARTED</span>
+            <h2>How will you use Med⁺?</h2>
+            <p>Choose the space that matches your role. Both sides are connected to the same care journey.</p>
+            <div className="role-choice-grid">
+              <button type="button" className={`role-choice ${role === "institution" ? "role-choice-active" : ""}`} onClick={() => setRole("institution")}>
+                <span className="role-choice-icon"><Users size={21}/></span><strong>I'm an institution</strong><small>Manage patients, visits, records and follow-up care</small><i>{role === "institution" ? "Selected" : "Select workspace"}</i>
+              </button>
+              <button type="button" className={`role-choice ${role === "patient" ? "role-choice-active" : ""}`} onClick={() => setRole("patient")}>
+                <span className="role-choice-icon"><HeartPulse size={21}/></span><strong>I'm a patient</strong><small>View your care, records, appointments and messages</small><i>{role === "patient" ? "Selected" : "Select patient app"}</i>
+              </button>
+            </div>
+            {role === "patient" ? <div className="institution-select-panel">
+              <label htmlFor="institution-select">Choose your healthcare institution</label>
+              <select id="institution-select" value={institution} onChange={(event) => setInstitution(event.target.value)}>
+                <option value="Meridian Health Centre">Meridian Health Centre · Meru</option>
+              </select>
+              <small>One participating institution is available in this preview.</small>
+              <Link href="/patient" className="button button-primary button-lg">Continue to patient app <ArrowRight size={17}/></Link>
+            </div> : null}
+            {role === "institution" ? <div className="institution-select-panel">
+              <div><strong>Meridian Health Centre</strong><small>Institution workspace · Meru, Kenya</small></div>
+              <Link href="/workspace" className="button button-primary button-lg">Continue to institution workspace <ArrowRight size={17}/></Link>
+            </div> : null}
+          </div>
           <DemoNotice />
         </div>
         <div className="launch-hero-visual" aria-label="Med plus product overview">
