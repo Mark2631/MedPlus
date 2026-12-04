@@ -136,8 +136,17 @@ function buildQueue(state: DemoState): QueueItem[] {
     });
   });
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = dateKey(today);
+  const bucket = (item: QueueItem) => {
+    if (item.kind === "Follow-up" && item.due < formatDate(todayKey)) return 0;
+    if (item.kind === "Follow-up" && item.dueSort >= today.getTime() && item.dueSort < today.getTime() + 86400000) return 1;
+    if (!item.owner || item.owner === "Unassigned") return 2;
+    return 3;
+  };
   const rank = { Urgent: 0, High: 1, Routine: 2 };
-  return items.sort((a, b) => rank[a.priority] - rank[b.priority] || a.dueSort - b.dueSort);
+  return items.sort((a, b) => bucket(a) - bucket(b) || rank[a.priority] - rank[b.priority] || a.dueSort - b.dueSort);
 }
 
 function Status({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "green" | "amber" | "red" | "blue" }) {
