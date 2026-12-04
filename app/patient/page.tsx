@@ -1,5 +1,5 @@
-import { PatientApp } from "@/components/patient-app";
+import { MedplusPatient } from "@/components/medplus-patient";
 
 export default function PatientPage() {
-  return <PatientApp />;
+  return <MedplusPatient />;
 }
