@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build/frontend-mvp
+      - redesign/medplus-blue-black
   pull_request:
     branches:
       - main
