@@ -70,6 +70,7 @@ export interface Medication {
   pharmacyStatus: "Pending" | "Dispensed" | "Partially dispensed";
   status: "Active" | "Completed" | "On hold";
   reviewStatus: "No review" | "Review requested" | "Reviewed";
+  releasedToPatient: boolean;
 }
 
 export interface DoseLog {
@@ -106,12 +107,25 @@ export interface FollowUpTask {
   id: string;
   patientId: string;
   encounterId?: string;
+  patientVisible?: boolean;
   title: string;
   description: string;
   owner: string;
   dueDate: string;
   priority: "Routine" | "High" | "Urgent";
   status: "Open" | "In progress" | "Completed";
+}
+
+export interface CareInstruction {
+  id: string;
+  patientId: string;
+  encounterId?: string;
+  category: "Medication instructions" | "Supplement guidance" | "Nutrition guidance" | "Self-care" | "Follow-up";
+  title: string;
+  content: string;
+  author: string;
+  createdAt: string;
+  releasedToPatient: boolean;
 }
 
 export interface StaffMember {
@@ -139,6 +153,7 @@ export interface DemoState {
   doseLogs: DoseLog[];
   threads: MessageThread[];
   followUps: FollowUpTask[];
+  careInstructions: CareInstruction[];
   staff: StaffMember[];
   departments: Department[];
 }
@@ -282,8 +297,8 @@ export const DEMO_STATE: DemoState = {
     { id: "enc-5", patientId: "pat-peter", institution: "Meridian Health Centre", department: "Outpatient", clinician: "Dr. Njeri", date: dateAt(-10, 14, 0), type: "Consultation", summary: "Referral information recorded for follow-up.", assessment: "Illustrative historical assessment.", plan: "Referral follow-up remains pending.", status: "Referred", releasedToPatient: false },
   ],
   medications: [
-    { id: "med-1", patientId: "pat-amina", encounterId: "enc-1", name: "Demo medication Alpha", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "Follow the instructions recorded by your prescribing professional. This fictional record is not a real prescription.", schedule: ["Morning", "Evening"], startDate: dateOnly(-3), endDate: dateOnly(4), prescriber: "Dr. Morgan", pharmacyStatus: "Dispensed", status: "Active", reviewStatus: "No review" },
-    { id: "med-2", patientId: "pat-daniel", encounterId: "enc-3", name: "Demo medication Beta", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "See the authorised instructions supplied by the care team. This fictional record is not a real prescription.", schedule: ["Morning"], startDate: dateOnly(-8), endDate: dateOnly(5), prescriber: "Dr. Patel", pharmacyStatus: "Pending", status: "Active", reviewStatus: "Review requested" },
+    { id: "med-1", patientId: "pat-amina", encounterId: "enc-1", name: "Demo medication Alpha", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "Follow the instructions recorded by your prescribing professional. This fictional record is not a real prescription.", schedule: ["Morning", "Evening"], startDate: dateOnly(-3), endDate: dateOnly(4), prescriber: "Dr. Morgan", pharmacyStatus: "Dispensed", status: "Active", reviewStatus: "No review", releasedToPatient: true },
+    { id: "med-2", patientId: "pat-daniel", encounterId: "enc-3", name: "Demo medication Beta", displayStrength: "Demo record — clinician-entered details", dose: "Demonstration field", route: "Demonstration field", frequency: "Clinician-entered schedule", duration: "Demonstration course", quantity: "Demonstration quantity", warnings: "Fictional record; not a real prescription.", directions: "See the authorised instructions supplied by the care team. This fictional record is not a real prescription.", schedule: ["Morning"], startDate: dateOnly(-8), endDate: dateOnly(5), prescriber: "Dr. Patel", pharmacyStatus: "Pending", status: "Active", reviewStatus: "Review requested", releasedToPatient: false },
   ],
   doseLogs: [
     { id: "dose-1", medicationId: "med-1", patientId: "pat-amina", scheduledFor: dateAt(0, 8), status: "Taken", loggedAt: dateAt(0, 8, 5) },
@@ -313,10 +328,14 @@ export const DEMO_STATE: DemoState = {
     },
   ],
   followUps: [
-    { id: "task-1", patientId: "pat-amina", encounterId: "enc-1", title: "Review patient-reported medication log", description: "Review the patient's question and reported dose history.", owner: "Dr. Morgan", dueDate: dateOnly(0), priority: "High", status: "Open" },
-    { id: "task-2", patientId: "pat-peter", encounterId: "enc-5", title: "Confirm referral appointment", description: "Confirm that the patient has received the referral booking information.", owner: "Reception", dueDate: dateOnly(1), priority: "Routine", status: "Open" },
-    { id: "task-3", patientId: "pat-grace", encounterId: "enc-4", title: "Respond to patient care question", description: "Clinical clarification requested through the patient portal.", owner: "Dr. Morgan", dueDate: dateOnly(0), priority: "High", status: "In progress" },
-    { id: "task-4", patientId: "pat-daniel", encounterId: "enc-3", title: "Complete scheduled follow-up", description: "Review follow-up encounter and document outcome.", owner: "Dr. Patel", dueDate: dateOnly(3), priority: "Routine", status: "Open" },
+    { id: "task-1", patientId: "pat-amina", encounterId: "enc-1", title: "Review patient-reported medication log", description: "Review the patient's question and reported dose history.", owner: "Dr. Morgan", dueDate: dateOnly(0), priority: "High", status: "Open", patientVisible: false },
+    { id: "task-2", patientId: "pat-peter", encounterId: "enc-5", title: "Confirm referral appointment", description: "Confirm that the patient has received the referral booking information.", owner: "Reception", dueDate: dateOnly(1), priority: "Routine", status: "Open", patientVisible: false },
+    { id: "task-3", patientId: "pat-grace", encounterId: "enc-4", title: "Respond to patient care question", description: "Clinical clarification requested through the patient portal.", owner: "Dr. Morgan", dueDate: dateOnly(0), priority: "High", status: "In progress", patientVisible: false },
+    { id: "task-4", patientId: "pat-daniel", encounterId: "enc-3", title: "Complete scheduled follow-up", description: "Review follow-up encounter and document outcome.", owner: "Dr. Patel", dueDate: dateOnly(3), priority: "Routine", status: "Open", patientVisible: true },
+  ],
+  careInstructions: [
+    { id: "care-1", patientId: "pat-amina", encounterId: "enc-1", category: "Follow-up", title: "Prepare for your next review", content: "Bring any questions and the medication packaging you are currently using to your next appointment. This is fictional demonstration content, not medical advice.", author: "Dr. Morgan", createdAt: dateAt(-3, 10), releasedToPatient: true },
+    { id: "care-2", patientId: "pat-amina", encounterId: "enc-1", category: "Self-care", title: "Your care plan", content: "Your healthcare team will discuss any changes to your care plan with you. Contact the institution if you need clarification.", author: "Meridian Care Team", createdAt: dateAt(-3, 10, 15), releasedToPatient: true },
   ],
   staff: [
     { id: "staff-1", name: "Dr. Alex Morgan", role: "Clinician", department: "General Practice", email: "alex.morgan@meridian.example", status: "Active" },

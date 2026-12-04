@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent, type CSSProperties } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
@@ -13,6 +13,7 @@ import {
 import {
   DEMO_INSTITUTION,
   type Appointment,
+  type CareInstruction,
   type DoseStatus,
   type MessageThread,
   type Patient,
@@ -62,10 +63,10 @@ export function PatientApp() {
   const appointments = state.appointments.filter((item) => item.patientId === patient.id).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const upcoming = appointments.filter((item) => !["Completed", "Cancelled", "No-show"].includes(item.status));
   const nextAppointment = upcoming[0];
-  const medications = state.medications.filter((item) => item.patientId === patient.id && item.status === "Active");
+  const medications = state.medications.filter((item) => item.patientId === patient.id && item.status === "Active" && item.releasedToPatient);
   const encounters = state.encounters.filter((item) => item.patientId === patient.id && item.releasedToPatient).sort((a, b) => b.date.localeCompare(a.date));
   const threads = state.threads.filter((item) => item.patientId === patient.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const tasks = state.followUps.filter((item) => item.patientId === patient.id && item.status !== "Completed");
+  const tasks = state.followUps.filter((item) => item.patientId === patient.id && item.status !== "Completed" && item.patientVisible === true);
   const unreadMessages = threads.reduce((sum, thread) => sum + thread.messages.filter((message) => message.sender === "Care team" && !message.read).length, 0);
 
   const notify = (message: string) => {
@@ -214,7 +215,7 @@ export function PatientApp() {
   if (!ready) return <div className="app-loading"><Brand /><span>Preparing your patient portal…</span></div>;
 
   return (
-    <div className={cx("patient-shell", highContrast && "patient-high-contrast")} style={{ "--patient-scale": fontScale } as React.CSSProperties}>
+    <div className={cx("patient-shell", highContrast && "patient-high-contrast")} style={{ "--patient-scale": fontScale } as CSSProperties}>
       <header className="patient-header">
         <div className="patient-header-inner">
           <Brand href="/" />
@@ -237,8 +238,8 @@ export function PatientApp() {
         {activeTab === "home" ? (
           <PatientHome patient={patient} nextAppointment={nextAppointment} medications={medications} doseLogs={state.doseLogs} tasks={tasks} threads={threads} onNavigate={setActiveTab} onBook={() => setShowBooking(true)} onLogDose={logDose} onOpenMessage={(threadId) => { markCareMessagesRead(threadId); setActiveTab("messages"); }} />
         ) : null}
-        {activeTab === "records" ? <PatientRecords encounters={encounters} medications={state.medications.filter((item) => item.patientId === patient.id)} /> : null}
-        {activeTab === "care" ? <PatientCare medications={medications} doseLogs={state.doseLogs} onLogDose={logDose} onNavigate={setActiveTab} /> : null}
+        {activeTab === "records" ? <PatientRecords encounters={encounters} medications={state.medications.filter((item) => item.patientId === patient.id && item.releasedToPatient)} /> : null}
+        {activeTab === "care" ? <PatientCare medications={medications} careInstructions={state.careInstructions.filter((item) => item.patientId === patient.id && item.releasedToPatient)} doseLogs={state.doseLogs} onLogDose={logDose} onNavigate={setActiveTab} /> : null}
         {activeTab === "appointments" ? <PatientAppointments appointments={appointments} onBook={() => setShowBooking(true)} /> : null}
         {activeTab === "messages" ? <PatientMessages threads={threads} onSend={sendPatientMessage} onRead={markCareMessagesRead} /> : null}
         {activeTab === "profile" ? <PatientProfile patient={patient} onSave={handleProfileSave} saved={profileSaved} onAccessibility={() => setShowAccessibility(true)} /> : null}
@@ -378,8 +379,11 @@ function PatientRecords({ encounters, medications }: { encounters: DemoStateEnco
 
 type DemoStateEncounter = import("@/lib/demo-data").Encounter;
 
-function PatientCare({ medications, doseLogs, onLogDose, onNavigate }: { medications: DemoStateMedication[]; doseLogs: DemoStateDoseLog[]; onLogDose: (medicationId: string, slot: string, status: DoseStatus) => void; onNavigate: (tab: PatientTab) => void }) {
-  const history = doseLogs.filter((log) => log.patientId === "pat-amina").sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)).slice(0, 10);
+type DemoStateCareInstruction = import("@/lib/demo-data").CareInstruction;
+
+function PatientCare({ medications, careInstructions, doseLogs, onLogDose, onNavigate }: { medications: DemoStateMedication[]; careInstructions: DemoStateCareInstruction[]; doseLogs: DemoStateDoseLog[]; onLogDose: (medicationId: string, slot: string, status: DoseStatus) => void; onNavigate: (tab: PatientTab) => void }) {
+  const visibleMedicationIds = new Set(medications.map((medication) => medication.id));
+  const history = doseLogs.filter((log) => log.patientId === "pat-amina" && visibleMedicationIds.has(log.medicationId)).sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)).slice(0, 10);
   return (
     <>
       <section className="patient-page-heading"><span className="eyebrow">YOUR CARE PLAN</span><h1>My care</h1><p>Keep track of the instructions and follow-up information shared by your care team.</p></section>
@@ -388,7 +392,17 @@ function PatientCare({ medications, doseLogs, onLogDose, onNavigate }: { medicat
         <div className="patient-care-main"><Panel className="patient-record-panel"><div className="patient-section-heading"><div><h3>Active medication plan</h3><p>Use the controls to record your own medication check-in.</p></div><Badge tone="neutral">{medications.length} active</Badge></div>{medications.map((medication) => <MedicationCheckIn medication={medication} logs={doseLogs.filter((log) => log.medicationId === medication.id)} onLogDose={onLogDose} key={medication.id} />)}{medications.length === 0 ? <EmptyState title="No active medication plan" description="Your institution has not released an active medication plan to this profile." /> : null}</Panel>
           <Panel className="patient-record-panel"><div className="patient-section-heading"><div><h3>Medication check-in history</h3><p>Your self-reported entries, shown by date and time.</p></div></div>{history.map((log) => { const medication = medications.find((item) => item.id === log.medicationId) ?? null; return <div className="dose-history-row" key={log.id}><span className={cx("dose-history-icon", log.status.toLowerCase())}>{log.status === "Taken" ? <Check size={15} /> : <Clock3 size={15} />}</span><div><strong>{medication?.name ?? "Medication record"}</strong><span>{formatDate(log.scheduledFor)} · {new Date(log.scheduledFor).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span></div><Badge tone={patientStatusTone(log.status)}>{log.status}</Badge></div>})}{history.length === 0 ? <EmptyState title="No check-ins recorded" description="Your medication logs will appear here." /> : null}<div className="patient-safety-caption"><Info size={14} /> These entries represent what you reported in the app. They are not a clinical assessment of treatment progress.</div></Panel>
         </div>
-        <aside className="patient-care-aside"><Panel className="care-instructions-panel"><span className="patient-soft-icon"><ClipboardCheck size={19} /></span><h3>Care instructions</h3><p>Read the instructions shared by your care team and contact them if something is unclear.</p><ul><li>Follow the directions provided by your prescriber or pharmacist.</li><li>Do not change a medication based only on an app reminder.</li><li>Contact your care team if you have a concern or need clarification.</li></ul></Panel><Panel className="care-instructions-panel"><span className="patient-soft-icon"><CalendarHeart size={19} /></span><h3>Keep your next review in view</h3><p>Appointments and follow-up information are kept together so you can find the next step.</p><button className="patient-inline-link" onClick={() => onNavigate("appointments")}>View appointments <ArrowRight size={15} /></button></Panel></aside>
+        <aside className="patient-care-aside">
+          <Panel className="care-instructions-panel">
+            <span className="patient-soft-icon"><ClipboardCheck size={19} /></span>
+            <h3>Instructions from your care team</h3>
+            <p>Only guidance released by your healthcare institution is shown here.</p>
+            {careInstructions.map((instruction) => <div className="patient-instruction-item" key={instruction.id}><span>{instruction.category}</span><strong>{instruction.title}</strong><p>{instruction.content}</p><small>{instruction.author} · {formatDate(instruction.createdAt, { month: "short", day: "numeric" })}</small></div>)}
+            {careInstructions.length === 0 ? <p className="patient-muted">No additional care instructions have been released to you.</p> : null}
+            <div className="patient-instruction-safety"><ShieldCheck size={14} /> Medication, supplement and nutrition guidance should be followed as provided by your qualified care professional. Contact them if you need clarification.</div>
+          </Panel>
+          <Panel className="care-instructions-panel"><span className="patient-soft-icon"><CalendarHeart size={19} /></span><h3>Keep your next review in view</h3><p>Appointments and follow-up information are kept together so you can find the next step.</p><button className="patient-inline-link" onClick={() => onNavigate("appointments")}>View appointments <ArrowRight size={15} /></button></Panel>
+        </aside>
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_STATE, type DemoState } from "@/lib/demo-data";
 
 const STORAGE_KEY = "medplus.frontend-demo.v1";
@@ -16,6 +16,7 @@ function isDemoState(value: unknown): value is DemoState {
     && Array.isArray(state.doseLogs)
     && Array.isArray(state.threads)
     && Array.isArray(state.followUps)
+    && Array.isArray(state.careInstructions)
     && Array.isArray(state.staff)
     && Array.isArray(state.departments);
 }
@@ -33,17 +34,27 @@ function readStoredState(): DemoState {
 
 export function useDemoStore() {
   const [state, setState] = useState<DemoState>(DEMO_STATE);
+  const stateRef = useRef<DemoState>(DEMO_STATE);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setState(readStoredState());
+    const stored = readStoredState();
+    stateRef.current = stored;
+    setState(stored);
     setReady(true);
 
     const syncFromEvent = (event: Event) => {
       const custom = event as CustomEvent<DemoState>;
-      if (isDemoState(custom.detail)) setState(custom.detail);
+      if (isDemoState(custom.detail)) {
+        stateRef.current = custom.detail;
+        setState(custom.detail);
+      }
     };
-    const syncFromStorage = () => setState(readStoredState());
+    const syncFromStorage = () => {
+      const storedState = readStoredState();
+      stateRef.current = storedState;
+      setState(storedState);
+    };
 
     window.addEventListener(SYNC_EVENT, syncFromEvent);
     window.addEventListener("storage", syncFromStorage);
@@ -54,19 +65,19 @@ export function useDemoStore() {
   }, []);
 
   const update = useCallback((updater: (current: DemoState) => DemoState) => {
-    setState((current) => {
-      const next = updater(current);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: next }));
-      } catch {
-        // The UI remains usable for this session if browser storage is unavailable.
-      }
-      return next;
-    });
+    const next = updater(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: next }));
+    } catch {
+      // The UI remains usable for this session if browser storage is unavailable.
+    }
   }, []);
 
   const reset = useCallback(() => {
+    stateRef.current = DEMO_STATE;
     setState(DEMO_STATE);
     try {
       window.localStorage.removeItem(STORAGE_KEY);

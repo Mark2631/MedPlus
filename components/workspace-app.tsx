@@ -14,14 +14,14 @@ import {
 import {
   DEMO_INSTITUTION,
   type Appointment, type Encounter, type FollowUpTask, type MessageThread,
-  type Medication, type Patient,
+  type Medication, type CareInstruction, type Patient,
 } from "@/lib/demo-data";
 import { makeDemoId, useDemoStore } from "@/lib/demo-store";
 import { Avatar, Badge, Button, EmptyState, Field, IconButton, Modal, Panel, SectionHeading, TextInput } from "@/components/ui";
 import { Brand, DemoNotice } from "@/components/brand";
 
 type ViewKey = "overview" | "patients" | "patient-detail" | "appointments" | "records" | "inbox" | "follow-ups" | "medication-reviews" | "institution" | "settings";
-type ModalKey = "patient" | "appointment" | "encounter" | "prescription" | "staff" | "task" | null;
+type ModalKey = "patient" | "appointment" | "encounter" | "prescription" | "instruction" | "staff" | "task" | null;
 
 const navigation = [
   { label: "Overview", key: "overview" as const, icon: Activity, group: "WORKSPACE" },
@@ -200,12 +200,38 @@ export function WorkspaceApp() {
       pharmacyStatus: "Pending",
       status: "Active",
       reviewStatus: "No review",
+      releasedToPatient: false,
     };
     update((current) => ({ ...current, medications: [medication, ...current.medications] }));
     setSelectedPatientId(patientId);
     setActiveView("patient-detail");
     setModal(null);
     notify("Prescription record saved. Pharmacy dispensing is pending.");
+  };
+
+  const handleInstructionSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const patientId = String(form.get("patientId") ?? "");
+    const title = String(form.get("title") ?? "").trim();
+    const content = String(form.get("content") ?? "").trim();
+    if (!patientId || !title || !content) return;
+    const instruction: CareInstruction = {
+      id: makeDemoId("care"),
+      patientId,
+      encounterId: String(form.get("encounterId") ?? "") || undefined,
+      category: String(form.get("category") ?? "Self-care") as CareInstruction["category"],
+      title,
+      content,
+      author: String(form.get("author") ?? "Dr. Alex Morgan"),
+      createdAt: new Date().toISOString(),
+      releasedToPatient: false,
+    };
+    update((current) => ({ ...current, careInstructions: [instruction, ...current.careInstructions] }));
+    setSelectedPatientId(patientId);
+    setActiveView("patient-detail");
+    setModal(null);
+    notify("Care instruction saved as an internal draft.");
   };
 
   const handleStaffSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -244,6 +270,7 @@ export function WorkspaceApp() {
       dueDate: String(form.get("dueDate") ?? new Date().toISOString().slice(0, 10)),
       priority: String(form.get("priority") ?? "Routine") as FollowUpTask["priority"],
       status: "Open",
+      patientVisible: form.get("patientVisible") === "yes",
     };
     update((current) => ({ ...current, followUps: [task, ...current.followUps] }));
     setModal(null);
@@ -407,15 +434,25 @@ export function WorkspaceApp() {
               encounters={state.encounters.filter((item) => item.patientId === selectedPatient.id)}
               appointments={state.appointments.filter((item) => item.patientId === selectedPatient.id)}
               medications={state.medications.filter((item) => item.patientId === selectedPatient.id)}
+              careInstructions={state.careInstructions.filter((item) => item.patientId === selectedPatient.id)}
               threads={state.threads.filter((item) => item.patientId === selectedPatient.id)}
               onBack={() => setView("patients")}
               onNewEncounter={() => setModal("encounter")}
               onNewPrescription={() => setModal("prescription")}
+              onNewInstruction={() => setModal("instruction")}
               onNewAppointment={() => setModal("appointment")}
               onNewTask={() => setModal("task")}
               onRelease={(encounterId) => {
                 update((current) => ({ ...current, encounters: current.encounters.map((item) => item.id === encounterId ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
                 notify("Patient record visibility updated in the demo.");
+              }}
+              onToggleMedicationRelease={(medicationId) => {
+                update((current) => ({ ...current, medications: current.medications.map((item) => item.id === medicationId ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
+                notify("Medication visibility updated in the demo.");
+              }}
+              onToggleInstructionRelease={(instructionId) => {
+                update((current) => ({ ...current, careInstructions: current.careInstructions.map((item) => item.id === instructionId ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
+                notify("Care instruction visibility updated in the demo.");
               }}
             />
           ) : null}
@@ -455,7 +492,10 @@ export function WorkspaceApp() {
             <MedicationReviewsView medications={state.medications} patients={state.patients} threads={state.threads} onOpenPatient={openPatient} onMarkReviewed={(id) => {
               update((current) => ({ ...current, medications: current.medications.map((item) => item.id === id ? { ...item, reviewStatus: "Reviewed" } : item) }));
               notify("Medication review marked complete in the demo.");
-            }} onCreateTask={() => setModal("task")} onDispense={updateDispensingStatus} />
+            }} onCreateTask={() => setModal("task")} onDispense={updateDispensingStatus} onToggleRelease={(id) => {
+              update((current) => ({ ...current, medications: current.medications.map((item) => item.id === id ? { ...item, releasedToPatient: !item.releasedToPatient } : item) }));
+              notify("Medication visibility updated in the demo.");
+            }} />
           ) : null}
 
           {activeView === "institution" ? (
@@ -538,6 +578,19 @@ export function WorkspaceApp() {
           </form>
         </Modal>
       ) : null}
+      {modal === "instruction" ? (
+        <Modal title="Add care instruction" description="Create professional-authored guidance. New instructions start as internal drafts." onClose={() => setModal(null)} wide footer={<><Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button><Button type="submit" form="instruction-form">Save instruction</Button></>}>
+          <form id="instruction-form" className="form-grid" onSubmit={handleInstructionSubmit}>
+            <Field label="Patient"><select name="patientId" className="text-input" required defaultValue={selectedPatientId}>{state.patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name} · {patient.mrn}</option>)}</select></Field>
+            <Field label="Related encounter"><select name="encounterId" className="text-input" defaultValue={state.encounters.find((item) => item.patientId === selectedPatientId)?.id ?? ""}><option value="">No linked encounter</option>{state.encounters.filter((item) => item.patientId === selectedPatientId).map((encounter) => <option key={encounter.id} value={encounter.id}>{encounter.type} · {dateLabel(encounter.date)}</option>)}</select></Field>
+            <Field label="Category"><select name="category" className="text-input"><option>Medication instructions</option><option>Supplement guidance</option><option>Nutrition guidance</option><option>Self-care</option><option>Follow-up</option></select></Field>
+            <Field label="Author"><select name="author" className="text-input"><option>Dr. Alex Morgan</option><option>Dr. Rina Patel</option><option>Dr. W. Njeri</option><option>Brian Kibet · Pharmacist</option><option>Meridian Care Team</option></select></Field>
+            <Field label="Instruction title" className="full-span"><TextInput name="title" required placeholder="Clear title for the patient instruction" /></Field>
+            <Field label="Instruction content" className="full-span"><textarea name="content" className="text-area" rows={5} required placeholder="Enter the exact professional-authored guidance." /></Field>
+            <div className="form-note full-span"><ShieldCheck size={16} /> Medication, supplement and nutrition guidance must be reviewed and authorised by the appropriate professional before it is released. This demo does not verify credentials.</div>
+          </form>
+        </Modal>
+      ) : null}
       {modal === "staff" ? (
         <Modal title="Invite a team member" description="Add a staff invitation to the local institution demo." onClose={() => setModal(null)} footer={<><Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button><Button type="submit" form="staff-form">Create invitation</Button></>}>
           <form id="staff-form" className="form-grid" onSubmit={handleStaffSubmit}>
@@ -558,6 +611,7 @@ export function WorkspaceApp() {
             <Field label="Due date"><TextInput name="dueDate" type="date" required defaultValue={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} /></Field>
             <Field label="Priority"><select name="priority" className="text-input"><option>Routine</option><option>High</option><option>Urgent</option></select></Field>
             <Field label="Description" className="full-span"><textarea name="description" className="text-area" rows={3} placeholder="Add context for the assigned team member." /></Field>
+            <label className="form-checkbox-row full-span"><input type="checkbox" name="patientVisible" value="yes" /><span><strong>Share this reminder with the patient</strong><small>Only share appropriate patient-facing reminders. Internal staff tasks remain private.</small></span></label>
           </form>
         </Modal>
       ) : null}
@@ -723,21 +777,25 @@ function PatientsView({ patients, search, onOpenPatient, onAdd }: { patients: Pa
 }
 
 function PatientDetailView({
-  patient, encounters, appointments, medications, threads, onBack, onNewEncounter, onNewPrescription, onNewAppointment, onNewTask, onRelease,
+  patient, encounters, appointments, medications, careInstructions, threads, onBack, onNewEncounter, onNewPrescription, onNewInstruction, onNewAppointment, onNewTask, onRelease, onToggleMedicationRelease, onToggleInstructionRelease,
 }: {
   patient: Patient;
   encounters: Encounter[];
   appointments: Appointment[];
   medications: DemoStateMedication[];
+  careInstructions: CareInstruction[];
   threads: MessageThread[];
   onBack: () => void;
   onNewEncounter: () => void;
   onNewPrescription: () => void;
+  onNewInstruction: () => void;
   onNewAppointment: () => void;
   onNewTask: () => void;
   onRelease: (id: string) => void;
+  onToggleMedicationRelease: (id: string) => void;
+  onToggleInstructionRelease: (id: string) => void;
 }) {
-  type Tab = "overview" | "history" | "medications" | "appointments" | "communication";
+  type Tab = "overview" | "history" | "medications" | "care" | "appointments" | "communication";
   const [tab, setTab] = useState<Tab>("overview");
   const nextAppointment = appointments.filter((item) => !["Completed", "Cancelled"].includes(item.status)).sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
   return (
@@ -747,7 +805,7 @@ function PatientDetailView({
         <div className="profile-hero-main"><Avatar name={patient.name} size="lg" /><div><div className="profile-name-row"><h1>{patient.name}</h1><Badge tone={statusTone(patient.status)}>{patient.status}</Badge></div><div className="profile-subline"><span>{patient.mrn}</span><span>·</span><span>{patient.sex}</span><span>·</span><span>{patient.dateOfBirth ? dateLabel(patient.dateOfBirth) : "DOB not recorded"}</span></div><div className="profile-contactline"><span><MessageCircle size={14} /> {patient.phone || "No phone"}</span><span><MapPin size={14} /> Meridian Health Centre</span></div></div></div>
         <div className="profile-hero-actions"><Button variant="secondary" size="sm" onClick={onNewTask}><ListChecks size={15} /> Add follow-up</Button><Button size="sm" onClick={onNewEncounter}><Plus size={15} /> New encounter</Button></div>
       </Panel>
-      <div className="profile-tabs">{([{ key: "overview", label: "Overview" }, { key: "history", label: "Health timeline" }, { key: "medications", label: "Medications" }, { key: "appointments", label: "Appointments" }, { key: "communication", label: "Communication" }] as Array<{ key: Tab; label: string }>).map((item) => <button key={item.key} className={cx("profile-tab", tab === item.key && "profile-tab-active")} onClick={() => setTab(item.key)}>{item.label}</button>)}</div>
+      <div className="profile-tabs">{([{ key: "overview", label: "Overview" }, { key: "history", label: "Health timeline" }, { key: "medications", label: "Medications" }, { key: "care", label: "Care instructions" }, { key: "appointments", label: "Appointments" }, { key: "communication", label: "Communication" }] as Array<{ key: Tab; label: string }>).map((item) => <button key={item.key} className={cx("profile-tab", tab === item.key && "profile-tab-active")} onClick={() => setTab(item.key)}>{item.label}</button>)}</div>
 
       {tab === "overview" ? (
         <div className="profile-overview-grid">
@@ -779,7 +837,9 @@ function PatientDetailView({
 
       {tab === "history" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Health timeline</h3><p>Each encounter remains a separate record.</p></div><Button size="sm" onClick={onNewEncounter}><Plus size={15} /> New encounter</Button></div><div className="timeline-list">{encounters.sort((a, b) => b.date.localeCompare(a.date)).map((encounter) => <EncounterRow encounter={encounter} key={encounter.id} showRelease onRelease={onRelease} />)}</div>{encounters.length === 0 ? <EmptyState title="No history available" description="Encounters will appear here when created." /> : null}</Panel> : null}
 
-      {tab === "medications" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Medication records</h3><p>Prescriptions and dispensing information for this patient.</p></div><div className="profile-hero-actions"><Badge tone="neutral">{medications.length} records</Badge><Button size="sm" onClick={onNewPrescription}><Plus size={14} /> New prescription</Button></div></div>{medications.map((medication) => <div className="medication-record-row" key={medication.id}><div className="medication-mini-icon"><Pill size={17} /></div><div className="medication-record-main"><strong>{medication.name}</strong><span>{medication.displayStrength}</span><small>{medication.directions}</small></div><div className="medication-record-meta"><Badge tone={statusTone(medication.status)}>{medication.status}</Badge><span>{medication.pharmacyStatus}</span><small>Prescriber: {medication.prescriber}</small></div></div>)}{medications.length === 0 ? <EmptyState title="No medication records" description="Authorised medication records will appear here." /> : null}</Panel> : null}
+      {tab === "medications" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Medication records</h3><p>Prescriptions and dispensing information for this patient.</p></div><div className="profile-hero-actions"><Badge tone="neutral">{medications.length} records</Badge><Button size="sm" onClick={onNewPrescription}><Plus size={14} /> New prescription</Button></div></div>{medications.map((medication) => <div className="medication-record-row" key={medication.id}><div className="medication-mini-icon"><Pill size={17} /></div><div className="medication-record-main"><strong>{medication.name}</strong><span>{medication.displayStrength}</span><small>{medication.directions}</small><small>{[medication.dose && `Dose: ${medication.dose}`, medication.route && `Route: ${medication.route}`, medication.frequency && `Frequency: ${medication.frequency}`, medication.duration && `Duration: ${medication.duration}`].filter(Boolean).join(" · ")}</small></div><div className="medication-record-meta"><Badge tone={statusTone(medication.status)}>{medication.status}</Badge><span>{medication.pharmacyStatus}</span><small>Prescriber: {medication.prescriber}</small><button className="text-action" onClick={() => onToggleMedicationRelease(medication.id)}>{medication.releasedToPatient ? "Hide from patient" : "Release to patient"}</button></div></div>)}{medications.length === 0 ? <EmptyState title="No medication records" description="Authorised medication records will appear here." /> : null}</Panel> : null}
+
+      {tab === "care" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Care instructions</h3><p>Professional-authored instructions. Patient visibility is controlled separately.</p></div><Button size="sm" onClick={onNewInstruction}><Plus size={14} /> Add instruction</Button></div>{careInstructions.map((instruction) => <div className="care-instruction-row" key={instruction.id}><div className="communication-icon"><FileHeart size={17} /></div><div className="care-instruction-copy"><strong>{instruction.title}</strong><span>{instruction.category} · {instruction.author} · {dateLabel(instruction.createdAt)}</span><p>{instruction.content}</p></div><div className="care-instruction-actions"><Badge tone={instruction.releasedToPatient ? "green" : "neutral"}>{instruction.releasedToPatient ? "Released" : "Internal draft"}</Badge><button className="text-action" onClick={() => onToggleInstructionRelease(instruction.id)}>{instruction.releasedToPatient ? "Hide" : "Release"}</button></div></div>)}{careInstructions.length === 0 ? <EmptyState title="No care instructions yet" description="Add a professional-authored instruction or guidance record for this patient." action={<Button size="sm" onClick={onNewInstruction}>Add instruction</Button>} /> : null}</Panel> : null}
 
       {tab === "appointments" ? <Panel className="detail-panel"><div className="panel-heading"><div><h3>Appointments</h3><p>Scheduled and previous visits.</p></div><Button size="sm" onClick={onNewAppointment}><Plus size={15} /> Add appointment</Button></div>{appointments.sort((a, b) => b.startsAt.localeCompare(a.startsAt)).map((appointment) => <AppointmentTableRow appointment={appointment} patient={patient} key={appointment.id} />)}{appointments.length === 0 ? <EmptyState title="No appointments" description="There are no bookings for this patient yet." /> : null}</Panel> : null}
 
@@ -887,7 +947,7 @@ function FollowUpsView({ tasks, patients, onNew, onOpenPatient, onUpdateStatus }
   );
 }
 
-function MedicationReviewsView({ medications, patients, threads, onOpenPatient, onMarkReviewed, onCreateTask, onDispense }: { medications: DemoStateMedication[]; patients: Patient[]; threads: MessageThread[]; onOpenPatient: (id: string) => void; onMarkReviewed: (id: string) => void; onCreateTask: () => void; onDispense: (id: string) => void }) {
+function MedicationReviewsView({ medications, patients, threads, onOpenPatient, onMarkReviewed, onCreateTask, onDispense, onToggleRelease }: { medications: DemoStateMedication[]; patients: Patient[]; threads: MessageThread[]; onOpenPatient: (id: string) => void; onMarkReviewed: (id: string) => void; onCreateTask: () => void; onDispense: (id: string) => void; onToggleRelease: (id: string) => void }) {
   const needsReview = medications.filter((medication) => medication.reviewStatus === "Review requested");
   const questions = threads.filter((thread) => thread.category === "Medication question" && thread.status !== "Resolved");
   return (
@@ -895,7 +955,7 @@ function MedicationReviewsView({ medications, patients, threads, onOpenPatient, 
       <SectionHeading eyebrow="MEDICATION OVERSIGHT" title="Medication reviews" description="Coordinate patient-reported concerns with the appropriate clinical team." action={<Button variant="secondary" onClick={onCreateTask}><Plus size={15} /> Create review task</Button>} />
       <div className="notice-card"><ShieldCheck size={18} /><div><strong>Clinical safety boundary</strong><span>Med+ organises prescription records and patient questions. It does not recommend medicines, supplements, dosage changes or treatment decisions.</span></div></div>
       <div className="medication-review-grid">
-        <Panel className="review-queue-panel"><div className="panel-heading"><div><h3>Medication register</h3><p>Prescription records, pharmacy hand-off and professional review.</p></div><Badge tone="amber">{needsReview.length} flagged</Badge></div>{medications.map((medication) => <div className="review-item" key={medication.id}><div className="medication-mini-icon"><Pill size={17} /></div><div className="review-item-copy"><strong>{medication.name}</strong><span>{patientName(patients, medication.patientId)}</span><small>{medication.displayStrength}</small><small>Pharmacy: {medication.pharmacyStatus}</small></div><div className="review-item-actions"><Button size="sm" variant="secondary" onClick={() => onOpenPatient(medication.patientId)}>Open patient</Button>{medication.pharmacyStatus === "Pending" ? <Button size="sm" variant="secondary" onClick={() => onDispense(medication.id)}>Record dispensed</Button> : <Badge tone="green">{medication.pharmacyStatus}</Badge>}{medication.reviewStatus === "Review requested" ? <Button size="sm" onClick={() => onMarkReviewed(medication.id)}>Mark reviewed</Button> : <Badge tone="neutral">{medication.reviewStatus}</Badge>}</div></div>)}{medications.length === 0 ? <EmptyState title="No medication records" description="Medication records linked to encounters will appear here." /> : null}</Panel>
+        <Panel className="review-queue-panel"><div className="panel-heading"><div><h3>Medication register</h3><p>Prescription records, pharmacy hand-off and professional review.</p></div><Badge tone="amber">{needsReview.length} flagged</Badge></div>{medications.map((medication) => <div className="review-item" key={medication.id}><div className="medication-mini-icon"><Pill size={17} /></div><div className="review-item-copy"><strong>{medication.name}</strong><span>{patientName(patients, medication.patientId)}</span><small>{medication.displayStrength}</small><small>Pharmacy: {medication.pharmacyStatus}</small></div><div className="review-item-actions"><Button size="sm" variant="secondary" onClick={() => onOpenPatient(medication.patientId)}>Open patient</Button>{medication.pharmacyStatus === "Pending" ? <Button size="sm" variant="secondary" onClick={() => onDispense(medication.id)}>Record dispensed</Button> : <Badge tone="green">{medication.pharmacyStatus}</Badge>}<Button size="sm" variant="ghost" onClick={() => onToggleRelease(medication.id)}>{medication.releasedToPatient ? "Hide from patient" : "Release to patient"}</Button>{medication.reviewStatus === "Review requested" ? <Button size="sm" onClick={() => onMarkReviewed(medication.id)}>Mark reviewed</Button> : <Badge tone="neutral">{medication.reviewStatus}</Badge>}</div></div>)}{medications.length === 0 ? <EmptyState title="No medication records" description="Medication records linked to encounters will appear here." /> : null}</Panel>
         <Panel className="review-queue-panel"><div className="panel-heading"><div><h3>Medication questions</h3><p>Open conversations that may need clinical attention</p></div><Badge tone="blue">{questions.length}</Badge></div>{questions.map((thread) => <div className="review-question" key={thread.id}><Avatar name={patientName(patients, thread.patientId)} size="sm" /><div><strong>{patientName(patients, thread.patientId)}</strong><span>{thread.subject}</span><small>{thread.messages.at(-1)?.body}</small></div><Badge tone={statusTone(thread.status)}>{thread.status}</Badge></div>)}{questions.length === 0 ? <EmptyState title="No open questions" description="Medication questions from patients appear here." /> : null}</Panel>
       </div>
       <Panel className="detail-panel review-guidance"><h3>Professional guidance records</h3><p>Where a clinician or pharmacist adds medication, supplement or nutrition guidance, it should be stored as a dated, attributable instruction and shown to the patient only when released. A patient question does not authorise Med+ to generate a recommendation.</p><div className="guidance-points"><span><CheckCircle2 size={15} /> Professional author and role</span><span><CheckCircle2 size={15} /> Date and encounter reference</span><span><CheckCircle2 size={15} /> Patient release status</span></div></Panel>
