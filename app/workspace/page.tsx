@@ -1,5 +1,5 @@
-import { WorkspaceApp } from "@/components/workspace-app";
+import { MedplusWorkspace } from "@/components/medplus-workspace";
 
 export default function WorkspacePage() {
-  return <WorkspaceApp />;
+  return <MedplusWorkspace />;
 }
