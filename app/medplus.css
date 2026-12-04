@@ -361,6 +361,8 @@
 .m-patient-timeline-copy > span { display: block; margin-top: 5px; color: #87938a; font-size: 8px; }
 .m-patient-timeline-copy > p { margin: 7px 0; color: #647369; font-size: 9px; line-height: 1.55; }
 .m-patient-timeline-copy details { margin-top: 8px; color: #65746a; font-size: 8px; }
+.m-release-note { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: #789080; font-size: 8px; line-height: 1.45; }
+.m-release-note svg { flex: 0 0 auto; color: #6c9279; }
 .m-patient-timeline-copy summary { cursor: pointer; color: #33725d; font-weight: 700; }
 .m-patient-timeline-copy details > div { margin-top: 9px; padding: 11px; border: 1px solid var(--m-border); background: #fff; }
 .m-patient-timeline-copy details strong { color: #627068; font-size: 8px; }
