@@ -312,6 +312,7 @@ export function MedplusWorkspace() {
 
       <div className="m-staff-main">
         <header className="m-staff-topbar">
+          <div className="m-mobile-topbar-brand"><Brand compact href="/" /></div>
           <div className="m-crumb"><span>{DEMO_INSTITUTION.shortName}</span><ChevronRight size={13} /><strong>{view === "queue" ? "Work queue" : view === "patients" ? "Patients" : view === "patient" ? "Patient profile" : view === "records" ? "Records" : "Messages"}</strong></div>
           <div className="m-topbar-actions">
             <label className="m-search"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); if (view !== "queue" && event.target.value) setView("queue"); }} placeholder="Search queue or patient" /></label>
