@@ -120,7 +120,7 @@ export interface CareInstruction {
   id: string;
   patientId: string;
   encounterId?: string;
-  category: "Medication instructions" | "Supplement guidance" | "Nutrition guidance" | "Self-care" | "Follow-up";
+  category: "Medication instructions" | "Supplement guidance" | "Nutrition guidance" | "Exercise guidance" | "Self-care" | "Follow-up";
   title: string;
   content: string;
   author: string;

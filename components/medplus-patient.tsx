@@ -15,13 +15,13 @@ import {
 import { makeDemoId, useDemoStore } from "@/lib/demo-store";
 import { Brand } from "@/components/brand";
 import { PatientHome } from "@/components/patient-home";
+import { PatientRoutine } from "@/components/patient-routine";
 
 type PatientTab = "home" | "records" | "care" | "routine" | "appointments" | "messages";
 const PORTAL_PATIENT_ID = "pat-amina";
 const patientTabs: Array<{ key: PatientTab; label: string; icon: typeof Home }> = [
   { key: "home", label: "Home", icon: Home },
-  { key: "care", label: "Medicines", icon: Pill },
-  { key: "routine", label: "My routine", icon: HeartPulse },
+  { key: "routine", label: "Routine", icon: HeartPulse },
   { key: "appointments", label: "Visits", icon: CalendarDays },
   { key: "messages", label: "Messages", icon: MessageSquareText },
 ];
@@ -271,16 +271,7 @@ export function MedplusPatient() {
           </>
         ) : null}
 
-        {tab === "routine" ? <>
-          <div className="m-patient-page-heading"><span className="m-overline">CARE BEYOND THE CLINIC</span><h1>My routine</h1><p>Food, movement and everyday guidance shared by your care team, all in one place.</p></div>
-          <div className="m-patient-info-strip"><ShieldCheck size={16} /><span>Follow the guidance your care team shares with you. This demo does not provide personalized medical advice.</span></div>
-          <section className="m-patient-section"><div className="m-patient-section-title"><div><span className="m-overline">FROM YOUR CARE TEAM</span><h2>Your care guidance</h2></div></div>
-            {instructions.map((instruction) => <article className="m-instruction-row" key={instruction.id}><span>{instruction.category}</span><strong>{instruction.title}</strong><p>{instruction.content}</p><small>{instruction.author} · {formatDate(instruction.createdAt)}</small></article>)}
-            {!instructions.length ? <p className="m-patient-empty-inline">Your team has not shared any care guidance yet.</p> : null}
-          </section>
-          <div className="patient-routine-help"><h2>Need a plan that fits you?</h2><p>Ask your care team about food, activity, or daily routines for your needs.</p><button onClick={() => startMessage("Hello, I would like guidance on food, activity, and a daily routine for my care.")}>Ask your care team <ArrowRight size={15} /></button></div>
-          <button className="patient-secondary-link" onClick={() => setTab("records")}>View released health records <ArrowRight size={15} /></button>
-        </> : null}
+        {tab === "routine" ? <PatientRoutine instructions={instructions} onAsk={startMessage} /> : null}
 
         {tab === "appointments" ? (
           <>
