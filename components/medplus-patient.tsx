@@ -197,7 +197,7 @@ export function MedplusPatient() {
       </header>
 
       <main className="m-patient-content">
-        <div className="m-patient-context"><span><i /> PATIENT SPACE</span><span>Linked to {DEMO_INSTITUTION.shortName}</span></div>
+        <div className="m-patient-context"><span><i /> DEMO PATIENT SPACE</span><span>Linked to {DEMO_INSTITUTION.shortName}</span></div>
 
         {tab === "home" ? (
           <>

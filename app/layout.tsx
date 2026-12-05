@@ -29,8 +29,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" style={{ colorScheme: "light" }}>
-      <body>
+    <html lang="en" className="bg-background" style={{ colorScheme: "light" }}>
+      <body className="font-sans">
         <PwaRegister />
         {children}
       </body>
