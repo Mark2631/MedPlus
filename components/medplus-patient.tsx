@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import {
-  ArrowRight, CalendarDays, Check, ChevronRight, Clock3, FileText,
+  ArrowRight, CalendarDays, Check, Clock3,
   HeartPulse, Home, MessageCircle, MessageSquareText, Pill, Send, ShieldCheck,
 } from "lucide-react";
 import {
@@ -14,13 +14,14 @@ import {
 } from "@/lib/demo-data";
 import { makeDemoId, useDemoStore } from "@/lib/demo-store";
 import { Brand } from "@/components/brand";
+import { PatientHome } from "@/components/patient-home";
 
-type PatientTab = "home" | "records" | "care" | "appointments" | "messages";
+type PatientTab = "home" | "records" | "care" | "routine" | "appointments" | "messages";
 const PORTAL_PATIENT_ID = "pat-amina";
 const patientTabs: Array<{ key: PatientTab; label: string; icon: typeof Home }> = [
   { key: "home", label: "Home", icon: Home },
-  { key: "records", label: "Records", icon: FileText },
-  { key: "care", label: "My care", icon: HeartPulse },
+  { key: "care", label: "Medicines", icon: Pill },
+  { key: "routine", label: "My routine", icon: HeartPulse },
   { key: "appointments", label: "Visits", icon: CalendarDays },
   { key: "messages", label: "Messages", icon: MessageSquareText },
 ];
@@ -42,6 +43,7 @@ export function MedplusPatient() {
   const [selectedThreadId, setSelectedThreadId] = useState("thread-1");
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState("");
+  const [showBooking, setShowBooking] = useState(false);
 
   const patient = patientFor(state.patients, PORTAL_PATIENT_ID) ?? state.patients[0];
   const localEncounters = state.encounters
@@ -117,7 +119,7 @@ export function MedplusPatient() {
       const nextMedications = current.medications.map((item) => item.id === medicationId ? { ...item, reviewStatus: "Review requested" as const } : item);
       return { ...current, doseLogs, followUps, medications: nextMedications };
     });
-    notify(status === "Missed" ? "Your report was saved and routed for care-team review." : "Your self-reported check-in was saved.");
+    notify(status === "Missed" ? "Demo check-in saved for care-team review in this browser." : "Your demo check-in was saved in this browser.");
   };
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
@@ -168,7 +170,31 @@ export function MedplusPatient() {
 
     setMessage("");
     setTab("messages");
-    notify("Your message was sent to the care team.");
+    notify("Demo message saved in this browser. No message was sent.");
+  };
+
+  const requestAppointment = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const startsAt = new Date(`${form.get("date")}T${form.get("time")}`);
+    if (Number.isNaN(startsAt.getTime()) || startsAt.getTime() <= Date.now()) {
+      notify("Choose a future date and time.");
+      return;
+    }
+    const appointment: Appointment = {
+      id: makeDemoId("apt"), patientId: patient.id, startsAt: startsAt.toISOString(), durationMinutes: 30,
+      clinician: "Care team", department: "General Practice", type: String(form.get("type")),
+      reason: String(form.get("reason") || "Patient appointment request"), status: "Requested",
+      location: "To be confirmed by the institution",
+    };
+    update((current) => ({ ...current, appointments: [...current.appointments, appointment] }));
+    setShowBooking(false);
+    notify("Demo appointment request saved. It is not a confirmed booking.");
+  };
+
+  const startMessage = (text: string) => {
+    setMessage(text);
+    setTab("messages");
   };
 
   const markThreadRead = (threadId: string) => {
@@ -199,53 +225,7 @@ export function MedplusPatient() {
       <main className="m-patient-content">
         <div className="m-patient-context"><span><i /> DEMO PATIENT SPACE</span><span>Linked to {DEMO_INSTITUTION.shortName}</span></div>
 
-        {tab === "home" ? (
-          <>
-            <div className="m-patient-welcome">
-              <div><span className="m-overline">YOUR CARE, IN ONE PLACE</span><h1>Hello, {patient.name.split(" ")[0]}</h1><p>Here is what is happening with your care.</p></div>
-              <span className="m-patient-date">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long" })}</span>
-            </div>
-
-            <section className="m-patient-quick-grid" aria-label="Your health categories">
-              <button className="m-patient-category-card" onClick={() => setTab("records")}><span className="m-category-icon"><FileText size={20} /></span><span className="m-category-copy"><strong>Health records</strong><small>Released visit summaries and medical history.</small><em>{localEncounters.length} records</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
-              <button className="m-patient-category-card" onClick={() => setTab("care")}><span className="m-category-icon"><HeartPulse size={20} /></span><span className="m-category-copy"><strong>My care</strong><small>Medication instructions and care-plan updates.</small><em>{medications.length} active medications</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
-              <button className="m-patient-category-card" onClick={() => setTab("appointments")}><span className="m-category-icon"><CalendarDays size={20} /></span><span className="m-category-copy"><strong>Appointments</strong><small>Upcoming visits, schedules and visit history.</small><em>{upcoming.length} upcoming</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
-              <button className="m-patient-category-card" onClick={() => setTab("messages")}><span className="m-category-icon"><MessageSquareText size={20} /></span><span className="m-category-copy"><strong>Care team messages</strong><small>Questions and updates from your institution.</small><em>{unreadCount ? unreadCount + " unread" : "Your inbox"}</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
-            </section>
-
-            <section className="m-patient-section">
-              <div className="m-patient-section-title"><div><span className="m-overline">NEXT VISIT</span><h2>Appointment</h2></div><button onClick={() => setTab("appointments")}>All visits <ArrowRight size={14} /></button></div>
-              {nextAppointment ? <div className="m-next-visit">
-                <div className="m-visit-date"><strong>{new Date(nextAppointment.startsAt).toLocaleDateString("en-KE", { day: "2-digit" })}</strong><span>{new Date(nextAppointment.startsAt).toLocaleDateString("en-KE", { month: "short" })}</span></div>
-                <div className="m-visit-detail"><strong>{nextAppointment.type}</strong><span>{nextAppointment.department} · {nextAppointment.clinician}</span><small>{formatTime(nextAppointment.startsAt)} · {nextAppointment.location}</small></div>
-                <PatientStatus tone={nextAppointment.status === "Confirmed" ? "green" : "amber"}>{nextAppointment.status}</PatientStatus>
-              </div> : <p className="m-patient-empty-inline">There are no upcoming appointments in this demo profile.</p>}
-            </section>
-
-            <section className="m-patient-section">
-              <div className="m-patient-section-title"><div><span className="m-overline">RELEASED BY YOUR CARE TEAM</span><h2>Medication instructions</h2></div><button onClick={() => setTab("care")}>View care <ArrowRight size={14} /></button></div>
-              {medications.length ? <div className="m-medication-list">{medications.slice(0, 2).map((medication) => (
-                <article className="m-medication-row" key={medication.id}>
-                  <span className="m-medication-icon"><Pill size={18} /></span>
-                  <div className="m-medication-copy"><strong>{medication.name}</strong><span>{medication.displayStrength}</span><p>{medication.directions}</p><small>Prescribed by {medication.prescriber} · {medication.frequency || "Schedule recorded by clinician"}</small></div>
-                  <span className="m-release-label"><ShieldCheck size={13} /> Released</span>
-                  <div className="m-dose-actions">{medication.schedule.map((slot) => <div key={slot}><span>{slot}</span><button onClick={() => logDose(medication.id, slot, "Taken")} className={doseLogFor(medication.id, slot)?.status === "Taken" ? "done" : ""} aria-label={"Report " + slot + " dose taken"}><Check size={14} /> Taken</button><button onClick={() => logDose(medication.id, slot, "Missed")} className={doseLogFor(medication.id, slot)?.status === "Missed" ? "missed" : ""}>Missed</button></div>)}</div>
-                  <small className="m-reported-note">Medication check-ins are reported by you; they do not verify ingestion.</small>
-                </article>
-              ))}</div> : <p className="m-patient-empty-inline">No active medication instructions have been released to this profile.</p>}
-            </section>
-
-            <section className="m-patient-section">
-              <div className="m-patient-section-title"><div><span className="m-overline">CARE TEAM COMMUNICATION</span><h2>Recent messages</h2></div><button onClick={() => setTab("messages")}>Open inbox <ArrowRight size={14} /></button></div>
-              {threads.length ? threads.slice(0, 2).map((thread) => {
-                const latest = thread.messages[thread.messages.length - 1];
-                return <button className="m-home-message" key={thread.id} onClick={() => { setSelectedThreadId(thread.id); setTab("messages"); }}><span className="m-message-mark"><MessageCircle size={17} /></span><span><strong>{thread.subject}</strong><small>{latest?.body}</small></span><span className="m-message-time">{latest ? formatDate(latest.sentAt, { day: "numeric", month: "short" }) : ""}<ChevronRight size={15} /></span></button>;
-              }) : <p className="m-patient-empty-inline">Messages from your care team will appear here.</p>}
-            </section>
-
-            <div className="m-patient-info-strip"><ShieldCheck size={16} /><span>Your care information is shown only after it is released by {DEMO_INSTITUTION.name}.</span></div>
-          </>
-        ) : null}
+        {tab === "home" ? <PatientHome patient={patient} medications={medications} nextAppointment={nextAppointment} unreadCount={unreadCount} doseStatus={(id, slot) => doseLogFor(id, slot)?.status} logDose={logDose} navigate={setTab} /> : null}
 
         {tab === "records" ? (
           <>
@@ -272,7 +252,7 @@ export function MedplusPatient() {
 
         {tab === "care" ? (
           <>
-            <div className="m-patient-page-heading"><span className="m-overline">YOUR CARE PLAN</span><h1>My care</h1><p>Use this space to review and report against instructions provided by your care team.</p></div>
+            <div className="m-patient-page-heading"><span className="m-overline">YOUR DAILY CARE</span><h1>My medicines</h1><p>See your instructions, check in, and ask your care team about refills.</p></div>
             <div className="m-patient-info-strip"><ShieldCheck size={16} /><span>Med⁺ does not change prescriptions or provide independent medical advice. Contact your care team if an instruction is unclear.</span></div>
             <section className="m-patient-section">
               <div className="m-patient-section-title"><div><span className="m-overline">PATIENT-REPORTED CHECK-INS</span><h2>Medication log</h2></div></div>
@@ -283,21 +263,30 @@ export function MedplusPatient() {
                   const log = doseLogFor(medication.id, slot);
                   return <div key={slot}><span><strong>{slot}</strong><small>{log ? "Reported by you · " + log.status : "No check-in recorded"}</small></span><div><button className={log?.status === "Taken" ? "done" : ""} onClick={() => logDose(medication.id, slot, "Taken")}><Check size={13} /> Taken</button><button className={log?.status === "Missed" ? "missed" : ""} onClick={() => logDose(medication.id, slot, "Missed")}>Missed</button><button className={log?.status === "Skipped" ? "done" : ""} onClick={() => logDose(medication.id, slot, "Skipped")}>Skipped</button></div></div>;
                 })}</div>
-                <small className="m-reported-note">Each log entry is self-reported. It is not proof that medication was taken.</small>
+                <div className="patient-refill"><span>Dispensing: {medication.pharmacyStatus} · Availability is not shown</span><button onClick={() => startMessage(`Hello, I would like to ask about a refill and availability for ${medication.name}.`)}>Ask about a refill <ArrowRight size={14} /></button></div>
+                <small className="m-reported-note">Each log entry is self-reported. It is not proof that medication was taken. This demo does not send reminders.</small>
               </article>)}
               {!medications.length ? <p className="m-patient-empty-inline">Your care team has not released an active medication plan.</p> : null}
-            </section>
-            <section className="m-patient-section">
-              <div className="m-patient-section-title"><div><span className="m-overline">APPROVED INFORMATION</span><h2>Care instructions</h2></div></div>
-              {instructions.map((instruction) => <article className="m-instruction-row" key={instruction.id}><span>{instruction.category}</span><strong>{instruction.title}</strong><p>{instruction.content}</p><small>{instruction.author} · {formatDate(instruction.createdAt)}</small></article>)}
-              {!instructions.length ? <p className="m-patient-empty-inline">No additional instructions have been released to you.</p> : null}
             </section>
           </>
         ) : null}
 
+        {tab === "routine" ? <>
+          <div className="m-patient-page-heading"><span className="m-overline">CARE BEYOND THE CLINIC</span><h1>My routine</h1><p>Food, movement and everyday guidance shared by your care team, all in one place.</p></div>
+          <div className="m-patient-info-strip"><ShieldCheck size={16} /><span>Follow the guidance your care team shares with you. This demo does not provide personalized medical advice.</span></div>
+          <section className="m-patient-section"><div className="m-patient-section-title"><div><span className="m-overline">FROM YOUR CARE TEAM</span><h2>Your care guidance</h2></div></div>
+            {instructions.map((instruction) => <article className="m-instruction-row" key={instruction.id}><span>{instruction.category}</span><strong>{instruction.title}</strong><p>{instruction.content}</p><small>{instruction.author} · {formatDate(instruction.createdAt)}</small></article>)}
+            {!instructions.length ? <p className="m-patient-empty-inline">Your team has not shared any care guidance yet.</p> : null}
+          </section>
+          <div className="patient-routine-help"><h2>Need a plan that fits you?</h2><p>Ask your care team about food, activity, or daily routines for your needs.</p><button onClick={() => startMessage("Hello, I would like guidance on food, activity, and a daily routine for my care.")}>Ask your care team <ArrowRight size={15} /></button></div>
+          <button className="patient-secondary-link" onClick={() => setTab("records")}>View released health records <ArrowRight size={15} /></button>
+        </> : null}
+
         {tab === "appointments" ? (
           <>
-            <div className="m-patient-page-heading"><span className="m-overline">YOUR VISITS</span><h1>Appointments</h1><p>Appointments scheduled by your healthcare institution.</p></div>
+            <div className="m-patient-page-heading"><span className="m-overline">YOUR VISITS</span><h1>Appointments</h1><p>Keep track of visits and request a time that works for you.</p></div>
+            <button className="m-primary-action patient-book-button" onClick={() => setShowBooking(!showBooking)}>{showBooking ? "Close request" : "Request an appointment"}</button>
+            {showBooking ? <form className="patient-booking" onSubmit={requestAppointment}><h2>Request a visit</h2><p>This is a demo request, not a confirmed booking. It stays in this browser.</p><div className="patient-booking-fields"><label>Preferred date<input name="date" type="date" required /></label><label>Preferred time<input name="time" type="time" required /></label><label>Type of visit<select name="type"><option>Consultation</option><option>Follow-up</option><option>Medication review</option></select></label><label>What would you like help with?<input name="reason" placeholder="Brief reason (optional)" maxLength={200} /></label></div><button type="submit" className="m-primary-action">Save demo request</button></form> : null}
             <section className="m-patient-section">
               <div className="m-patient-section-title"><div><span className="m-overline">UPCOMING</span><h2>Next visits</h2></div></div>
               {upcoming.map((appointment) => <PatientAppointment key={appointment.id} appointment={appointment} />)}
@@ -307,13 +296,13 @@ export function MedplusPatient() {
               <div className="m-patient-section-title"><div><span className="m-overline">HISTORY</span><h2>Previous visits</h2></div></div>
               {appointments.filter((item) => ["Completed", "Cancelled", "No-show"].includes(item.status)).map((appointment) => <PatientAppointment key={appointment.id} appointment={appointment} />)}
             </section>
-            <div className="m-patient-info-strip"><CalendarDays size={16} /><span>To ask about changing an appointment, send a message to your institution. Appointment requests are handled by staff.</span><button onClick={() => setTab("messages")}>Message care team <ArrowRight size={14} /></button></div>
+            <div className="m-patient-info-strip"><CalendarDays size={16} /><span>Demo requests stay in this browser and are not sent to staff. Real appointment changes require a live service.</span><button onClick={() => setTab("messages")}>Open demo messages <ArrowRight size={14} /></button></div>
           </>
         ) : null}
 
         {tab === "messages" ? (
           <>
-            <div className="m-patient-page-heading"><span className="m-overline">YOUR CARE TEAM</span><h1>Messages</h1><p>Send non-emergency questions to {DEMO_INSTITUTION.name}.</p></div>
+            <div className="m-patient-page-heading"><span className="m-overline">YOUR CARE TEAM</span><h1>Messages</h1><p>Practice sending a non-emergency question to {DEMO_INSTITUTION.name}. Demo messages stay in this browser and are not delivered.</p></div>
             <div className="m-patient-inbox">
               <aside className="m-patient-thread-list">
                 {threads.map((thread) => {
