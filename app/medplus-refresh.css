@@ -146,3 +146,68 @@ body { background:var(--m-bg); color:var(--m-ink); }
   .m-mobile-topbar-brand { display:none; }
   .m-staff-topbar { background:rgba(255,255,255,.94); }
 }
+
+
+/* Carbon / monochrome design system */
+:root { color-scheme:light; --m-ink:#090909; --m-text:#242424; --m-muted:#707070; --m-border:#e5e5e5; --m-bg:#f7f7f7; --m-paper:#fff; --m-accent:#111; --m-accent-dark:#000; --m-accent-soft:#f0f0f0; --m-blue:#333; --m-blue-soft:#f1f1f1; }
+body { background:#f7f7f7; color:#090909; }
+.brand-lockup { color:#090909; } .brand-symbol { background:#090909; } .brand-plus { color:#090909; }
+.m-entry,.m-staff-shell,.m-patient-shell { color:#090909; }
+.m-entry { background:#f7f7f7; }
+.m-entry-intro h1,.m-entry-panel h2,.m-page-heading h1,.m-patient-welcome h1,.m-patient-page-heading h1 { color:#090909; }
+.m-entry-intro h1 em { color:#111; }
+.m-primary-action { background:#090909; border-color:#090909; color:#fff !important; }
+.m-primary-action:hover { background:#303030; border-color:#303030; }
+.m-role-option.is-active,.m-staff-nav button.active,.m-filter-tabs button.selected { color:#080808; background:#ededed; border-color:#111; }
+.m-role-icon,.m-facility-mark,.m-selection-icon,.m-user-avatar,.m-row-avatar,.m-profile-avatar,.m-medication-icon,.m-message-mark { color:#111; background:#ededed; }
+.m-staff-nav button.active::before,.m-filter-tabs button.selected::after { background:#111; }
+.m-patient-bottom-nav button.active,.m-staff-bottom-nav button.active,.m-open-row,.m-patient-section-title button { color:#111; }
+.m-patient-bottom-nav button.active .m-bottom-icon,.m-staff-bottom-nav button.active svg { background:#ededed; }
+.m-patient-info-strip { background:#ededed; color:#242424; } .m-patient-info-strip svg { color:#111; }
+.m-patient-header,.m-staff-sidebar,.m-staff-topbar { background:#fff; }
+.m-staff-topbar { border-bottom-color:#e5e5e5; } .m-staff-sidebar { border-right-color:#e5e5e5; }
+.m-staff-bottom-nav,.m-patient-bottom-nav { background:rgba(255,255,255,.97); border-color:#e5e5e5; }
+.m-patient-category-card { position:relative; min-width:0; min-height:142px; display:flex; align-items:flex-start; gap:14px; padding:18px; border:1px solid #e5e5e5; border-radius:16px; background:#fff; color:#090909; text-align:left; box-shadow:0 3px 12px rgba(0,0,0,.025); transition:transform .18s,border-color .18s,box-shadow .18s; }
+.m-patient-category-card:hover { transform:translateY(-2px); border-color:#999; box-shadow:0 10px 24px rgba(0,0,0,.07); }
+.m-category-icon { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border-radius:12px; background:#f0f0f0; color:#111; }
+.m-category-copy { min-width:0; display:grid; gap:7px; padding-right:12px; }
+.m-category-copy strong { color:#090909; font-size:14px; font-weight:750; letter-spacing:-.25px; }
+.m-category-copy small { color:#707070; font-size:11px; line-height:1.5; }
+.m-category-copy em { color:#333; font-size:10px; font-style:normal; font-weight:700; }
+.m-category-arrow { position:absolute; top:20px; right:17px; color:#777; }
+.m-patient-quick-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin:0 0 30px; }
+@media(max-width:1050px) { .m-patient-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .m-patient-quick-grid { grid-template-columns:1fr 1fr; gap:9px; margin-bottom:24px; } .m-patient-category-card { min-height:156px; padding:13px; display:grid; gap:10px; border-radius:14px; } .m-category-icon { width:34px; height:34px; } .m-category-copy { gap:5px; padding-right:0; } .m-category-copy strong { font-size:12px; } .m-category-copy small { font-size:10px; } .m-category-copy em { font-size:9px; } .m-category-arrow { top:17px; right:13px; width:14px; } }
+@media(prefers-color-scheme:dark) {
+ :root { color-scheme:dark; --m-ink:#f5f5f5; --m-text:#d1d1d1; --m-muted:#999; --m-border:#262626; --m-bg:#000; --m-paper:#090909; --m-accent:#f5f5f5; --m-accent-dark:#ddd; --m-accent-soft:#1b1b1b; }
+ body { background:#000; color:#f5f5f5; }
+ .brand-lockup,.brand-word,.brand-plus { color:#f5f5f5; } .brand-symbol { background:#f5f5f5; } .brand-symbol-line { background:#000; }
+ .m-entry,.m-staff-shell,.m-patient-shell,.m-entry { background:#000; color:#f5f5f5; }
+ .m-entry-intro h1,.m-entry-panel h2,.m-role-option strong,.m-page-heading h1,.m-patient-welcome h1,.m-patient-page-heading h1,.m-patient-section-title h2 { color:#f5f5f5; }
+ .m-entry-intro h1 em { color:#fff; } .m-entry-lede,.m-entry-panel-copy,.m-page-heading p,.m-patient-welcome p,.m-patient-date,.m-context-line,.m-overline { color:#999; }
+ .m-entry-header,.m-entry-footer,.m-patient-header,.m-staff-topbar,.m-staff-sidebar { background:#050505; border-color:#262626; }
+ .m-entry-panel,.m-role-option,.m-facility,.m-select-wrap,.m-section-block,.m-record-policy,.m-record-row,.m-record-medication,.m-care-medication,.m-instruction-row,.m-patient-appointment,.m-next-visit,.m-medication-row,.m-home-message,.m-patient-inbox,.m-release-summary,.m-patient-category-card,.m-patient-facts,.m-table-wrap { background:#090909; border-color:#262626; color:#eee; box-shadow:none; }
+ .m-role-option:hover,.m-patient-category-card:hover,.m-staff-nav button:hover,.m-data-table tbody tr:hover { background:#151515; }
+ .m-role-option.is-active,.m-staff-nav button.active,.m-filter-tabs button.selected { background:#1a1a1a; border-color:#666; color:#fff; }
+ .m-role-icon,.m-facility-mark,.m-selection-icon,.m-user-avatar,.m-row-avatar,.m-profile-avatar,.m-medication-icon,.m-message-mark,.m-category-icon { color:#f5f5f5; background:#1b1b1b; }
+ .m-role-option small,.m-patient-category-card small,.m-category-copy small,.m-patient-empty-inline,.m-patient-section-title button,.m-entry-help { color:#999; }
+ .m-category-copy strong,.m-category-copy em,.m-patient-category-card,.m-entry-panel h2,.m-role-option strong { color:#f5f5f5; }
+ .m-category-arrow { color:#aaa; } .m-patient-info-strip,.m-status,.m-patient-status,.m-demo-mark { background:#1a1a1a; color:#ddd; }
+ .m-patient-info-strip svg,.m-open-row,.m-patient-bottom-nav button.active,.m-staff-bottom-nav button.active,.m-patient-section-title button { color:#fff; }
+ .m-patient-bottom-nav,.m-staff-bottom-nav { background:rgba(5,5,5,.97); border-color:#262626; box-shadow:0 -8px 28px rgba(0,0,0,.55); }
+ .m-patient-bottom-nav button,.m-staff-bottom-nav button { color:#888; }
+ .m-patient-bottom-nav button.active .m-bottom-icon,.m-staff-bottom-nav button.active svg { background:#222; }
+ .m-data-table thead,.m-data-table tbody tr { background:#090909; }
+ .m-data-table th,.m-data-table td,.m-patient-facts > div { border-color:#262626; color:#bbb; }
+ .m-data-table th { background:#111; color:#999; }
+ .m-data-table td strong,.m-queue-item-copy > strong,.m-profile-primary h1 { color:#eee; }
+ .m-search,.m-search input,.m-native-filter select,.m-select-wrap select { background:#111; color:#eee; border-color:#333; }
+ .m-search input::placeholder { color:#777; }
+ .m-primary-action { background:#f5f5f5; border-color:#f5f5f5; color:#000 !important; } .m-primary-action:hover { background:#ddd; border-color:#ddd; }
+ .m-entry-disclaimer,.m-entry-environment,.m-entry-principles strong,.m-staff-user strong,.m-top-user strong { color:#bbb; }
+ .m-entry-principles small,.m-staff-user small,.m-top-user small,.m-sidebar-caption,.m-sidebar-demo { color:#777; }
+ .m-staff-nav button,.m-crumb,.m-context-line span:first-child,.m-queue-summary,.m-native-filter { color:#999; }
+ .m-staff-nav button.active::before,.m-filter-tabs button.selected::after { background:#fff; }
+ .m-status.green,.m-patient-status.green,.m-status.amber,.m-patient-status.amber,.m-status.red,.m-status.blue,.m-patient-status.blue { background:#1c1c1c; color:#eee; }
+ .m-status i,.m-patient-status i { color:#ddd; } .m-patient-footer { color:#777; }
+}
