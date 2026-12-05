@@ -206,6 +206,13 @@ export function MedplusPatient() {
               <span className="m-patient-date">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long" })}</span>
             </div>
 
+            <section className="m-patient-quick-grid" aria-label="Your health categories">
+              <button className="m-patient-category-card" onClick={() => setTab("records")}><span className="m-category-icon"><FileText size={20} /></span><span className="m-category-copy"><strong>Health records</strong><small>Released visit summaries and medical history.</small><em>{localEncounters.length} records</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
+              <button className="m-patient-category-card" onClick={() => setTab("care")}><span className="m-category-icon"><HeartPulse size={20} /></span><span className="m-category-copy"><strong>My care</strong><small>Medication instructions and care-plan updates.</small><em>{medications.length} active medications</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
+              <button className="m-patient-category-card" onClick={() => setTab("appointments")}><span className="m-category-icon"><CalendarDays size={20} /></span><span className="m-category-copy"><strong>Appointments</strong><small>Upcoming visits, schedules and visit history.</small><em>{upcoming.length} upcoming</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
+              <button className="m-patient-category-card" onClick={() => setTab("messages")}><span className="m-category-icon"><MessageSquareText size={20} /></span><span className="m-category-copy"><strong>Care team messages</strong><small>Questions and updates from your institution.</small><em>{unreadCount ? unreadCount + " unread" : "Your inbox"}</em></span><ArrowRight className="m-category-arrow" size={17} /></button>
+            </section>
+
             <section className="m-patient-section">
               <div className="m-patient-section-title"><div><span className="m-overline">NEXT VISIT</span><h2>Appointment</h2></div><button onClick={() => setTab("appointments")}>All visits <ArrowRight size={14} /></button></div>
               {nextAppointment ? <div className="m-next-visit">
