@@ -323,7 +323,7 @@ export function MedplusWorkspace() {
         </header>
 
         <main className="m-staff-content">
-          <div className="m-context-line"><span><i /> {DEMO_INSTITUTION.name}</span><span>{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></div>
+          <div className="m-context-line"><span><i /> DEMO WORKSPACE · {DEMO_INSTITUTION.name}</span><span>{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></div>
 
           {view === "queue" ? (
             <>

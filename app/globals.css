@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-background: #f3f7fa;
+  --color-foreground: #183145;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
 :root {
   color-scheme: light;
   font-synthesis: none;
