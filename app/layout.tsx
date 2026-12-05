@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./medplus.css";
 import "./medplus-refresh.css";
+import "./patient-home.css";
 import { PwaRegister } from "@/components/pwa-register";
 
 export const metadata: Metadata = {

@@ -1,0 +1,57 @@
+/* Patient home uses an isolated palette so existing workspace styles remain unchanged. */
+.patient-home { --home-ink: #18394a; --home-muted: #526b76; --home-blue: #176383; --home-pale: #eaf4f6; --home-white: #fff; color: var(--home-ink); }
+.patient-home button { cursor: pointer; }
+.home-welcome { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 10px 0 36px; }
+.home-kicker { display: block; color: var(--home-blue); font-size: 12px; font-weight: 800; letter-spacing: .09em; line-height: 1.4; }
+.home-welcome h1 { max-width: 740px; margin: 10px 0 8px; color: var(--home-ink); font-size: clamp(32px, 4vw, 46px); line-height: 1.12; letter-spacing: -.045em; }
+.home-welcome p { margin: 0; color: var(--home-muted); font-size: 16px; line-height: 1.5; }
+.home-date { flex: none; color: var(--home-muted); font-size: 14px; line-height: 1.5; }
+.home-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(270px, .85fr); align-items: start; gap: 24px; }
+.home-main, .home-side { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
+.home-side { padding-top: 62px; }
+.home-section-heading h2 { margin: 6px 0 0; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; }
+.home-panel { min-width: 0; padding: 26px; border: 1px solid #d6e5e9; border-radius: 18px; background: var(--home-white); color: var(--home-ink); }
+.home-medicines { border-top: 5px solid var(--home-blue); }
+.home-panel-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.home-panel-heading h2 { margin: 6px 0; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; }
+.home-panel-heading p, .home-empty { margin: 0; color: var(--home-muted); font-size: 14px; line-height: 1.5; }
+.home-count { padding: 8px 11px; border-radius: 30px; background: var(--home-pale); color: var(--home-blue); font-size: 13px; font-weight: 750; white-space: nowrap; }
+.home-dose-list { margin-top: 20px; border-top: 1px solid #d6e5e9; }
+.home-dose { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid #d6e5e9; }
+.home-dose-icon, .home-quick-icon, .home-visit-icon, .home-help-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: var(--home-pale); color: var(--home-blue); }
+.home-dose-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.home-dose-copy strong { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.home-dose-copy span, .home-dose-copy small { color: var(--home-muted); font-size: 14px; line-height: 1.4; }
+.home-dose-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--home-blue); border-radius: 9px; background: var(--home-white); color: var(--home-blue); font-size: 14px; font-weight: 750; }
+.home-dose-button.is-taken { border-color: var(--home-pale); background: var(--home-pale); color: var(--home-blue); cursor: default; }
+.home-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
+.home-panel-footer p { max-width: 340px; margin: 0; color: var(--home-muted); font-size: 13px; line-height: 1.5; }
+.home-panel-footer button, .home-panel-link, .home-help button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--home-blue); font-size: 14px; font-weight: 750; text-align: left; }
+.home-empty { margin-top: 20px; }
+.home-explore { margin-top: 12px; }
+.home-quick-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.home-quick-links button { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 90px; padding: 16px; border: 1px solid #d6e5e9; border-radius: 14px; background: var(--home-white); color: var(--home-ink); text-align: left; }
+.home-quick-links button > span:nth-child(2) { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.home-quick-links strong { font-size: 15px; line-height: 1.35; }
+.home-quick-links small { color: var(--home-muted); font-size: 13px; line-height: 1.4; }
+.home-quick-links button > svg { flex: none; color: var(--home-blue); }
+.home-visit { background: var(--home-pale); }
+.home-visit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-visit-icon { background: var(--home-white); }
+.home-visit h2 { margin: 20px 0 4px; font-size: 23px; line-height: 1.25; letter-spacing: -.025em; }
+.home-visit-time { margin: 0; color: var(--home-muted); font-size: 14px; line-height: 1.5; }
+.home-visit-detail { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #c7dce1; font-size: 14px; line-height: 1.45; }
+.home-visit-detail span { color: var(--home-muted); }
+.home-visit .home-panel-link { margin-top: 14px; }
+.home-help { display: flex; gap: 14px; padding: 22px; border: 1px solid #d6e5e9; border-radius: 18px; background: var(--home-white); color: var(--home-ink); }
+.home-help h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+.home-help p { margin: 8px 0; color: var(--home-muted); font-size: 14px; line-height: 1.5; }
+.home-demo-note { margin: 30px 0 0; color: var(--home-muted); font-size: 13px; line-height: 1.5; }
+.m-patient-context { color: #526b76; font-size: 12px; }
+.m-patient-context span:first-child { color: #526b76; }
+.m-patient-footer { color: #526b76; font-size: 12px; }
+.m-patient-bottom-nav button small { font-size: 12px; }
+.m-patient-facility, .m-patient-facility small { color: #526b76; font-size: 12px; line-height: 1.25; }
+@media (max-width: 1000px) { .home-layout { grid-template-columns: 1fr; } .home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; } }
+@media (max-width: 620px) { .home-welcome { align-items: flex-start; flex-direction: column; gap: 10px; margin: 6px 0 28px; } .home-welcome h1 { font-size: 32px; } .home-panel { padding: 20px; } .home-side, .home-quick-links { display: flex; flex-direction: column; } .home-panel-footer { align-items: flex-start; flex-direction: column; gap: 4px; } .m-patient-bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } .m-patient-bottom-nav button { min-height: 52px; } .m-patient-bottom-nav small { font-size: 12px; } }
+@media (max-width: 380px) { .home-dose { flex-wrap: wrap; } .home-dose-copy { flex-basis: calc(100% - 58px); } .home-dose-button { margin-left: 58px; } .home-welcome h1 { font-size: 29px; } .m-patient-context { flex-wrap: wrap; gap: 6px; } }
