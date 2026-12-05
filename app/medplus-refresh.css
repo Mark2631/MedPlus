@@ -289,3 +289,118 @@ body { background:#f7f7f7; color:#090909; }
  .m-staff-topbar,.m-patient-header { background:#050505; border-color:#262626; }
  .m-search { background:#111; border-color:#292929; }
 }
+
+
+/* Final responsive corrections: reserve space for fixed patient rail and keep mobile controls usable */
+.m-staff-shell,
+.m-patient-shell,
+.m-staff-main,
+.m-staff-content,
+.m-patient-content,
+.m-patient-header-inner { min-width:0; }
+
+.m-staff-content,
+.m-patient-content { width:100%; }
+
+.m-page-heading > div,
+.m-patient-welcome > div,
+.m-patient-section-title > div { min-width:0; }
+
+.m-patient-category-card,
+.m-medication-row,
+.m-next-visit,
+.m-home-message,
+.m-record-row,
+.m-care-medication,
+.m-patient-appointment { min-width:0; }
+
+.m-category-copy,
+.m-medication-copy,
+.m-visit-detail { min-width:0; overflow-wrap:anywhere; }
+
+.m-patient-bottom-nav button,
+.m-staff-bottom-nav button { min-width:0; }
+
+@media (min-width:1101px) {
+  .m-patient-shell { padding-left:224px; }
+  .m-patient-header-inner,
+  .m-patient-content { max-width:1320px; }
+}
+
+@media (min-width:821px) and (max-width:1100px) {
+  .m-patient-shell { padding-left:76px; }
+  .m-patient-content { padding-inline:clamp(18px,3vw,30px); }
+  .m-patient-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width:820px) {
+  .m-staff-shell { display:block; width:100%; }
+  .m-staff-sidebar { display:none; }
+  .m-staff-main { width:100%; min-width:0; }
+  .m-staff-topbar { width:100%; min-width:0; }
+  .m-staff-content,
+  .m-patient-content { width:100%; min-width:0; }
+  .m-staff-bottom-nav,
+  .m-patient-bottom-nav { display:grid; }
+  .m-patient-shell { padding-left:0; }
+  .m-patient-header { width:100%; }
+  .m-patient-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .m-inbox-layout { grid-template-columns:minmax(0,1fr); }
+  .m-thread-list { display:flex; min-width:0; overflow-x:auto; border-right:0; border-bottom:1px solid var(--m-border); }
+  .m-thread-choice { min-width:220px; }
+  .m-conversation { min-width:0; }
+  .m-conversation-head { flex-wrap:wrap; }
+  .m-conversation-head > div { min-width:0; }
+  .m-conversation-head > div:last-child { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; }
+  .m-message-history,
+  .m-patient-chat-history { min-width:0; overflow-wrap:anywhere; }
+}
+
+@media (max-width:620px) {
+  .m-staff-topbar { gap:8px; padding-inline:12px; }
+  .m-mobile-topbar-brand { flex:0 0 auto; }
+  .m-topbar-actions { min-width:0; flex:1; justify-content:flex-end; gap:7px; }
+  .m-search { width:min(48vw,210px); min-width:0; height:38px; flex:0 1 210px; padding:0 9px; justify-content:flex-start; }
+  .m-search input { position:static; display:block; width:100%; min-width:0; height:34px; padding:0; border:0; box-shadow:none; background:transparent; font-size:11px; }
+  .m-search:focus-within input { display:block; }
+  .m-icon-action { flex:0 0 38px; width:38px; height:38px; }
+  .m-top-user,
+  .m-topbar-divider { display:none; }
+  .m-page-heading { display:flex; align-items:flex-start; flex-direction:column; }
+  .m-queue-heading-side { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:stretch; }
+  .m-queue-count,
+  .m-queue-alert { min-width:0; }
+  .m-filter-tabs { max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .m-filter-tabs::-webkit-scrollbar { display:none; }
+  .m-table-wrap { min-width:0; }
+  .m-data-table { min-width:0; }
+  .m-patient-content { padding-bottom:calc(94px + env(safe-area-inset-bottom)); }
+  .m-staff-content { padding-bottom:calc(94px + env(safe-area-inset-bottom)); }
+  .m-patient-bottom-nav,
+  .m-staff-bottom-nav { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .m-patient-category-card { min-height:142px; }
+  .m-patient-welcome { display:flex; }
+  .m-patient-context { align-items:flex-start; }
+  .m-patient-context span:last-child { text-align:right; }
+  .m-patient-section-title { align-items:flex-start; }
+  .m-patient-section-title button { flex:0 0 auto; }
+  .m-patient-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .m-release-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .m-patient-appointment { grid-template-columns:42px minmax(0,1fr); }
+  .m-conversation-head > div:last-child { justify-content:flex-start; }
+  .m-reply-form > div { align-items:flex-start; flex-direction:column; gap:12px; }
+}
+
+@media (max-width:380px) {
+  .m-staff-topbar { padding-inline:9px; }
+  .m-mobile-topbar-brand .brand-word { font-size:17px; }
+  .m-search { width:38px; flex:0 0 38px; padding:0; justify-content:center; }
+  .m-search input { position:absolute; z-index:90; top:calc(100% + 7px); right:0; width:min(280px,calc(100vw - 18px)); height:40px; padding:0 12px; border:1px solid var(--m-border); border-radius:10px; background:var(--m-paper); box-shadow:0 8px 24px rgba(0,0,0,.12); display:none; }
+  .m-search:focus-within input { display:block; }
+  .m-patient-quick-grid { grid-template-columns:1fr; }
+  .m-patient-category-card { min-height:112px; display:flex; align-items:center; }
+  .m-category-copy strong { font-size:13px; }
+  .m-category-copy small { font-size:11px; }
+  .m-release-summary { grid-template-columns:1fr; }
+  .m-release-summary span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+}
